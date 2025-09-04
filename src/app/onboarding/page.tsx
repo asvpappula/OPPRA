@@ -289,7 +289,7 @@ export default function OnboardingPage() {
                           <FormItem><FormLabel>LinkedIn Profile</FormLabel><FormControl><Input placeholder="https://linkedin.com/in/..." {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="github" render={({ field }) => (
-                          <FormItem><FormLabel>GitHub Profile</FormLabel><FormControl><Input placeholder="https://github.com/..." {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormMessage /></FormItem>
+                          <FormItem><FormLabel>GitHub Profile</FormLabel><FormControl><Input placeholder="https://github.com/..." {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                         )} />
                          <FormField control={form.control} name="authorization" render={({ field }) => (
                           <FormItem><FormLabel>Work Authorization</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="yes" /></FormControl><FormLabel>Authorized</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="no" /></FormControl><FormLabel>Not Authorized</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="sponsorship" /></FormControl><FormLabel>Need Sponsorship</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
