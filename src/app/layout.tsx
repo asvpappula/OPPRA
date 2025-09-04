@@ -4,7 +4,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Service Hero',
+  title: 'OPPRA',
   description: 'Land Your Dream Job with AI',
 };
 
@@ -28,3 +28,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+    

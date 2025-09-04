@@ -39,7 +39,7 @@ export default function SignupForm() {
         <CardHeader>
           <CardTitle>Create Your Account</CardTitle>
           <CardDescription>
-            Join Service Hero and start your journey.
+            Join OPPRA and start your journey.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -92,3 +92,5 @@ export default function SignupForm() {
     </motion.div>
   );
 }
+
+    

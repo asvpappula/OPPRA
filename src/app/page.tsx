@@ -106,7 +106,7 @@ export default function LandingPage() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 2 }}
             >
-                <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-gray-900" />
+                <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-blue-900" />
                 <div
                     className="absolute inset-0 opacity-20"
                     style={{
@@ -136,7 +136,7 @@ export default function LandingPage() {
             <header className="relative z-20 px-4 lg:px-6 h-20 flex items-center">
                 <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
                     <Zap className="w-7 h-7 text-primary" />
-                    <span className="font-headline text-xl font-bold">Service Hero</span>
+                    <span className="font-headline text-xl font-bold">OPPRA</span>
                 </Link>
                 <nav className="ml-auto flex gap-2 sm:gap-4">
                      <Button asChild variant="ghost" className="hover:bg-primary/10 hover:text-primary">
@@ -289,7 +289,7 @@ export default function LandingPage() {
                         >
                             <div className="absolute -inset-8 rounded-full bg-primary/10 opacity-50 blur-3xl"></div>
                             <GlassmorphicCard className="p-2">
-                                <Image src="https://picsum.photos/1200/675" data-ai-hint="dashboard job application" alt="Service Hero Dashboard" width={1200} height={675} className="rounded-lg shadow-2xl shadow-primary/20" />
+                                <Image src="https://picsum.photos/1200/675" data-ai-hint="dashboard job application" alt="OPPRA Dashboard" width={1200} height={675} className="rounded-lg shadow-2xl shadow-primary/20" />
                             </GlassmorphicCard>
                              <GlassmorphicCard className="absolute -bottom-8 -left-8 w-48 p-4">
                                 <p className="text-sm text-muted-foreground">Applications Sent</p>
@@ -316,7 +316,7 @@ export default function LandingPage() {
                                         <p className="text-sm text-muted-foreground">CS @ Stanford</p>
                                     </div>
                                 </div>
-                                <p className="text-sm text-muted-foreground italic">&quot;Service Hero saved me countless hours. I landed my dream internship at a FAANG company in just 2 weeks!&quot;</p>
+                                <p className="text-sm text-muted-foreground italic">&quot;OPPRA saved me countless hours. I landed my dream internship at a FAANG company in just 2 weeks!&quot;</p>
                             </GlassmorphicCard>
                              <GlassmorphicCard>
                                 <div className="flex items-center mb-4">
@@ -364,7 +364,7 @@ export default function LandingPage() {
             </main>
 
             <footer className="relative z-10 flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t border-white/10">
-                <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} Service Hero. All rights reserved.</p>
+                <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} OPPRA. All rights reserved.</p>
                 <nav className="sm:ml-auto flex gap-4 sm:gap-6">
                     <Link href="#" className="text-xs hover:underline underline-offset-4 text-muted-foreground" prefetch={false}>
                         Terms of Service
@@ -377,3 +377,5 @@ export default function LandingPage() {
         </div>
     );
 }
+
+    

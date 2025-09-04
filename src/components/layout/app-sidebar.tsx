@@ -31,7 +31,7 @@ export default function AppSidebar() {
         <SidebarHeader>
           <Link href="/dashboard" className="flex items-center gap-2" prefetch={false}>
             <Icons.logo className="w-7 h-7 text-primary" />
-            <span className="font-headline text-lg">Service Hero</span>
+            <span className="font-headline text-lg">OPPRA</span>
           </Link>
         </SidebarHeader>
 
@@ -76,3 +76,5 @@ export default function AppSidebar() {
     </Sidebar>
   );
 }
+
+    

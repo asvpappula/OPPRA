@@ -41,7 +41,7 @@ export default function ApplicationsTable({ applications }: { applications: Appl
       <CardHeader>
         <CardTitle>Your Applications</CardTitle>
         <CardDescription>
-          A log of all jobs you've applied to through Service Hero.
+          A log of all jobs you've applied to through OPPRA.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -73,3 +73,5 @@ export default function ApplicationsTable({ applications }: { applications: Appl
     </Card>
   );
 }
+
+    
