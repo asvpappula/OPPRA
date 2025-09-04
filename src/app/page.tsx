@@ -106,7 +106,7 @@ export default function LandingPage() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 2 }}
             >
-                <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-blue-900" />
+                <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-gray-900" />
                 <div
                     className="absolute inset-0 opacity-20"
                     style={{
@@ -157,7 +157,6 @@ export default function LandingPage() {
                             className="font-headline text-5xl md:text-7xl font-bold tracking-tighter"
                              style={{
                                 color: 'white',
-                                textShadow: '0 0 8px hsla(180, 100%, 50%, 0.5)'
                              }}
                             initial={{ opacity: 0, x: isMobile ? 0 : -100, y: isMobile ? 50 : 0 }}
                             animate={{ opacity: 1, x: 0, y: 0, scale: [1, 1.02, 1] }}
