@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { parseResume } from "@/ai/flows/resume-parsing-for-profile-creation";
+import { parseResume } from "@/ai/flows/resume-parser";
 import { Loader2, Upload, Save } from "lucide-react";
 
 const profileSchema = z.object({
