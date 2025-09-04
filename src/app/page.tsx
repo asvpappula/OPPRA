@@ -69,6 +69,12 @@ const GlowingButton = ({ children, asChild, href, className }: { children: React
                 "border-2 border-cyan-400/50 hover:border-cyan-400/80",
                 "shadow-[0_0_15px_rgba(0,255,255,0.3),inset_0_0_10px_rgba(0,255,255,0.2)]",
                 "hover:shadow-[0_0_25px_rgba(0,255,255,0.5),inset_0_0_14px_rgba(0,255,255,0.3)]",
+                "text-white font-bold py-2 px-4 rounded-full",
+                "bg-opacity-20 backdrop-blur-md",
+                "border border-cyan-400/50",
+                "hover:border-cyan-400",
+                "shadow-cyan-500/50 shadow-lg",
+                "transition-all duration-300",
                 className
             )}
         >
@@ -97,7 +103,7 @@ export default function LandingPage() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 2 }}
             >
-                <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-violet-900" />
+                <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-blue-900" />
                 <div
                     className="absolute inset-0 opacity-20"
                     style={{
@@ -365,3 +371,5 @@ export default function LandingPage() {
         </div>
     );
 }
+
+    
