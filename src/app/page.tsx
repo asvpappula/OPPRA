@@ -51,17 +51,23 @@ const FeatureCard = ({ icon, title, description }: { icon: React.ReactNode, titl
 );
 
 
-const GlowingButton = ({ children, asChild, href }: { children: React.ReactNode, asChild?: boolean, href?: string }) => {
+const GlowingButton = ({ children, asChild, href, className }: { children: React.ReactNode, asChild?: boolean, href?: string, className?: string }) => {
     const content = (
-        <Button size="lg" className="group relative overflow-hidden bg-primary/10 border-2 border-primary/50 text-primary-foreground hover:bg-primary/20 hover:text-white transition-all duration-300 shadow-[0_0_20px_hsl(var(--primary)/0.3)] hover:shadow-[0_0_35px_hsl(var(--primary)/0.5)]">
+        <Button 
+            size="lg" 
+            className={cn(
+                "group relative overflow-hidden bg-black/30 border-2 border-cyan-400/50 text-white hover:bg-black/40 hover:border-cyan-400/80 transition-all duration-300 shadow-[0_0_15px_rgba(0,255,255,0.3),inset_0_0_10px_rgba(0,255,255,0.2)] hover:shadow-[0_0_25px_rgba(0,255,255,0.5),inset_0_0_14px_rgba(0,255,255,0.3)] font-semibold text-lg",
+                className
+            )}
+        >
             <span className="relative z-10 flex items-center">
                 {children}
             </span>
             <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/50 to-transparent"
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent"
                 initial={{ x: "-100%" }}
                 animate={{ x: "100%" }}
-                transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
+                transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
             />
         </Button>
     );
@@ -299,5 +305,3 @@ export default function LandingPage() {
         </div>
     );
 }
-
-    
