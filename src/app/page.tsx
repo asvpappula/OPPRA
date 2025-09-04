@@ -91,18 +91,21 @@ export default function LandingPage() {
     return (
         <div className="flex flex-col min-h-dvh bg-background overflow-x-hidden text-foreground">
             {/* Animated Background */}
-            <motion.div
+             <motion.div
                 className="fixed inset-0 z-0"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 2 }}
             >
-                <div className="absolute inset-0 bg-black" />
+                <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-violet-900" />
                 <div
-                    className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(124,58,237,0.1)_0,_rgba(124,58,237,0)_50%)]"
-                    style={{ backgroundSize: '200% 200%' }}
+                    className="absolute inset-0 opacity-20"
+                    style={{
+                        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-width='1'%3E%3Cpath d='M0 0L800 800'/%3E%3Cpath d='M800 0L0 800'/%3E%3C/g%3E%3C/svg%3E")`,
+                        backgroundSize: '40px 40px',
+                    }}
                 />
-                <motion.div
+                 <motion.div
                     className="absolute inset-0"
                     style={{
                         backgroundImage: 'radial-gradient(circle, hsl(var(--primary) / 0.05) 1px, transparent 1px)',
@@ -112,13 +115,14 @@ export default function LandingPage() {
                         backgroundPosition: ["0% 0%", "100% 100%"],
                     }}
                     transition={{
-                        duration: 30,
+                        duration: 40,
                         repeat: Infinity,
                         repeatType: "mirror",
                         ease: "linear",
                     }}
                 />
             </motion.div>
+
 
             <header className="relative z-20 px-4 lg:px-6 h-20 flex items-center">
                 <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
