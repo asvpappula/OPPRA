@@ -13,10 +13,12 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Progress } from '@/components/ui/progress';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { ArrowLeft, ArrowRight, CheckCircle, User, BookOpen, Briefcase, Star, FolderGit2, Link as LinkIcon, FileUp, Building, Anchor } from 'lucide-react';
+import { Combobox } from '@/components/ui/combobox';
+import { universities, degrees, majors } from '@/lib/education-data';
+import { ArrowLeft, ArrowRight, CheckCircle, User, BookOpen, Briefcase, Star, FolderGit2, Anchor } from 'lucide-react';
 
 
 const steps = [
@@ -39,10 +41,20 @@ const personalInfoSchema = z.object({
 
 const educationSchema = z.object({
   university: z.string().min(1, 'University is required'),
+  universityCustom: z.string().optional(),
   degree: z.string().min(1, 'Degree is required'),
+  major: z.string().min(1, 'Major is required'),
   gpa: z.string().min(1, 'GPA is required'),
   gradDate: z.string().min(1, 'Graduation date is required'),
   coursework: z.string().optional(),
+}).refine(data => {
+    if (data.university === 'other' && !data.universityCustom) {
+        return false;
+    }
+    return true;
+}, {
+    message: "Please specify your university",
+    path: ["universityCustom"],
 });
 
 const experienceSchema = z.object({
@@ -110,7 +122,7 @@ export default function OnboardingPage() {
   const nextStep = async () => {
     let fields: (keyof OnboardingFormValues)[] = [];
     if (currentStep === 0) fields = ['fullName', 'phone', 'location', 'dob'];
-    if (currentStep === 1) fields = ['university', 'degree', 'gpa', 'gradDate'];
+    if (currentStep === 1) fields = ['university', 'degree', 'major', 'gpa', 'gradDate', 'universityCustom'];
     if (currentStep === 2) fields = []; // All optional
     if (currentStep === 3) fields = ['programming'];
     if (currentStep === 4) fields = []; // All optional
@@ -135,8 +147,6 @@ export default function OnboardingPage() {
 
   const progress = ((currentStep + 1) / steps.length) * 100;
   
-  const StepIcon = steps[currentStep].icon;
-
   return (
     <div className="flex flex-col items-center justify-center min-h-dvh p-4 bg-background">
       <Card className="w-full max-w-3xl bg-card/50 backdrop-blur-lg border-primary/20">
@@ -150,7 +160,7 @@ export default function OnboardingPage() {
                            <div className={`h-8 w-8 rounded-full flex items-center justify-center border-2 ${index <= currentStep ? 'border-primary' : 'border-muted'}`}>
                                <Icon className="h-4 w-4" />
                            </div>
-                           <p className="text-xs mt-1">{step.id}</p>
+                           <p className="text-xs mt-1 text-center">{step.id}</p>
                         </div>
                         {index < steps.length - 1 && <div className={`flex-auto border-t-2 mx-2 ${index < currentStep ? 'border-primary' : 'border-muted'}`} />}
                     </div>
@@ -195,12 +205,77 @@ export default function OnboardingPage() {
                   {/* Education */}
                   {currentStep === 1 && (
                     <div className="space-y-6">
-                      <FormField control={form.control} name="university" render={({ field }) => (
-                        <FormItem><FormLabel>University/College</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
-                      )} />
-                      <FormField control={form.control} name="degree" render={({ field }) => (
-                        <FormItem><FormLabel>Degree & Major</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
-                      )} />
+                      <FormField
+                        control={form.control}
+                        name="university"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-col">
+                            <FormLabel>University/College</FormLabel>
+                            <Combobox
+                              options={universities}
+                              value={field.value}
+                              onChange={field.onChange}
+                              placeholder="Select your university"
+                              searchPlaceholder="Search universities..."
+                              emptyPlaceholder="University not found."
+                            />
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      {form.watch("university") === "other" && (
+                        <FormField
+                          control={form.control}
+                          name="universityCustom"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Please specify your university</FormLabel>
+                              <FormControl>
+                                <Input {...field} className="bg-transparent glow-input" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormField
+                            control={form.control}
+                            name="degree"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-col">
+                                <FormLabel>Degree</FormLabel>
+                                <Combobox
+                                    options={degrees}
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    placeholder="Select your degree"
+                                    searchPlaceholder="Search degrees..."
+                                    emptyPlaceholder="Degree not found."
+                                />
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="major"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-col">
+                                <FormLabel>Major</FormLabel>
+                                <Combobox
+                                    options={majors}
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    placeholder="Select your major"
+                                    searchPlaceholder="Search majors..."
+                                    emptyPlaceholder="Major not found."
+                                />
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                      </div>
                       <FormField control={form.control} name="gpa" render={({ field }) => (
                         <FormItem><FormLabel>GPA</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                       )} />
