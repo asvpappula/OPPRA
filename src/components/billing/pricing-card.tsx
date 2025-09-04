@@ -30,9 +30,6 @@ export default function PricingCard({ name, price, credits, pricePerCredit, feat
   
   return (
     <Card className={cn("flex flex-col", isPopular && "border-primary shadow-lg shadow-primary/10")}>
-      {isPopular && (
-        <Badge className="absolute -top-3 right-4">POPULAR</Badge>
-      )}
       <CardHeader>
         <CardTitle>{name}</CardTitle>
         <div className="flex items-baseline gap-2">
