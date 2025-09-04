@@ -1,61 +1,119 @@
 
-import { jobs } from "@/lib/mock-data";
-import JobCard from "@/components/dashboard/job-card";
-import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
+'use client';
+import { motion } from 'framer-motion';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import { FileText, Edit } from 'lucide-react';
 
 export default function DashboardPage() {
+  const profileCompleteness = 80;
+
   return (
-    <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="font-headline text-3xl font-bold tracking-tight sm:text-4xl">Find Your Next Opportunity</h1>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+      className="space-y-8"
+    >
+      <div>
+        <h1 className="font-headline text-3xl font-bold tracking-tight sm:text-4xl">Your Profile</h1>
         <p className="text-muted-foreground">
-          Browse through jobs curated for you by our intelligent AI agent.
+          Your portal to internship opportunities.
         </p>
       </div>
-      <div className="flex flex-col gap-4 md:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input placeholder="Search by title, company, or keyword" className="pl-10" />
-        </div>
-        <div className="flex flex-col gap-4 sm:flex-row">
-          <Select>
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Location" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="remote">Remote</SelectItem>
-              <SelectItem value="sf">San Francisco, CA</SelectItem>
-              <SelectItem value="ny">New York, NY</SelectItem>
-              <SelectItem value="la">Los Angeles, CA</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select>
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Job Type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="full-time">Full-time</SelectItem>
-              <SelectItem value="part-time">Part-time</SelectItem>
-              <SelectItem value="contract">Contract</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button className="w-full sm:w-auto">Search</Button>
+
+      <div className="grid gap-8 md:grid-cols-3">
+        <motion.div
+            whileHover={{ y: -5 }}
+            className="md:col-span-1"
+        >
+            <Card className="h-full flex flex-col justify-center items-center text-center p-6 bg-card/50 border-primary/20">
+                <CardHeader>
+                    <CardTitle className="text-2xl">Profile Completeness</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="relative h-32 w-32">
+                        <svg className="absolute inset-0" viewBox="0 0 100 100">
+                            <circle
+                                className="stroke-current text-muted/20"
+                                strokeWidth="10"
+                                cx="50"
+                                cy="50"
+                                r="40"
+                                fill="transparent"
+                            ></circle>
+                            <motion.circle
+                                className="stroke-current text-primary"
+                                strokeWidth="10"
+                                cx="50"
+                                cy="50"
+                                r="40"
+                                fill="transparent"
+                                strokeDasharray="251.2"
+                                strokeDashoffset={`calc(251.2 - (251.2 * ${profileCompleteness}) / 100))`}
+                                strokeLinecap="round"
+                                transform="rotate(-90 50 50)"
+                                initial={{ strokeDashoffset: 251.2 }}
+                                animate={{ strokeDashoffset: `calc(251.2 - (251.2 * ${profileCompleteness}) / 100)` }}
+                                transition={{ duration: 1, ease: "circOut" }}
+                            ></motion.circle>
+                        </svg>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <span className="text-3xl font-bold font-headline text-primary">
+                                {profileCompleteness}%
+                            </span>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+        </motion.div>
+
+        <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <motion.div whileHover={{ y: -5 }}>
+                <Card className="h-full bg-card/50 border-primary/20">
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-lg">Resume</CardTitle>
+                        <FileText className="h-5 w-5 text-primary" />
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground text-sm mb-4">resume_jane_doe.pdf</p>
+                        <Button variant="outline" size="sm" className="border-primary/30 hover:bg-primary/10 hover:text-primary">
+                            <Edit className="mr-2 h-4 w-4" />
+                            Update
+                        </Button>
+                    </CardContent>
+                </Card>
+            </motion.div>
+            <motion.div whileHover={{ y: -5 }}>
+                <Card className="h-full bg-card/50 border-primary/20">
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-lg">Cover Letter</CardTitle>
+                        <FileText className="h-5 w-5 text-primary" />
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground text-sm mb-4">generic_cover_letter.pdf</p>
+                         <Button variant="outline" size="sm" className="border-primary/30 hover:bg-primary/10 hover:text-primary">
+                            <Edit className="mr-2 h-4 w-4" />
+                            Update
+                        </Button>
+                    </CardContent>
+                </Card>
+            </motion.div>
         </div>
       </div>
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {jobs.map((job) => (
-          <JobCard key={job.id} job={job} />
-        ))}
-      </div>
-    </div>
+
+      <Card className="bg-card/50 border-primary/20">
+        <CardHeader>
+          <CardTitle>Internship Matches</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">Your matches will appear here once your profile is complete.</p>
+            <p className="text-sm text-muted-foreground/50">Our AI is scanning for your perfect opportunity.</p>
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }

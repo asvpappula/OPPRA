@@ -1,0 +1,322 @@
+
+'use client';
+
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Progress } from '@/components/ui/progress';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { ArrowLeft, ArrowRight, CheckCircle, User, BookOpen, Briefcase, Star, FolderGit2, Link as LinkIcon, FileUp, Building, Anchor } from 'lucide-react';
+
+
+const steps = [
+  { id: 'Personal Info', icon: User },
+  { id: 'Education', icon: BookOpen },
+  { id: 'Experience', icon: Briefcase },
+  { id: 'Skills', icon: Star },
+  { id: 'Projects', icon: FolderGit2 },
+  { id: 'Preferences', icon: Anchor },
+  { id: 'Final Details', icon: CheckCircle },
+];
+
+const personalInfoSchema = z.object({
+  fullName: z.string().min(1, 'Full name is required'),
+  phone: z.string().min(1, 'Phone number is required'),
+  location: z.string().min(1, 'Location is required'),
+  dob: z.string().min(1, 'Date of birth is required'),
+  relocation: z.boolean().default(false),
+});
+
+const educationSchema = z.object({
+  university: z.string().min(1, 'University is required'),
+  degree: z.string().min(1, 'Degree is required'),
+  gpa: z.string().min(1, 'GPA is required'),
+  gradDate: z.string().min(1, 'Graduation date is required'),
+  coursework: z.string().optional(),
+});
+
+const experienceSchema = z.object({
+  internships: z.string().optional(),
+  research: z.string().optional(),
+  volunteer: z.string().optional(),
+});
+
+const skillsSchema = z.object({
+  programming: z.string().min(1, 'At least one programming language is required'),
+  tools: z.string().optional(),
+  languages: z.string().optional(),
+});
+
+const projectsSchema = z.object({
+  title: z.string().optional(),
+  description: z.string().optional(),
+  link: z.string().url().optional().or(z.literal('')),
+});
+
+const preferencesSchema = z.object({
+    role: z.string().min(1, 'Role preference is required'),
+    industry: z.string().min(1, 'Industry is required'),
+    workModel: z.enum(['remote', 'onsite', 'hybrid']),
+    startDate: z.string().min(1, 'Start date is required'),
+});
+
+const finalDetailsSchema = z.object({
+    resume: z.any().optional(),
+    coverLetter: z.any().optional(),
+    linkedin: z.string().url().optional().or(z.literal('')),
+    github: z.string().url().optional().or(z.literal('')),
+    authorization: z.enum(['yes', 'no', 'sponsorship']),
+    availability: z.string().min(1, 'Availability is required'),
+});
+
+const formSchema = personalInfoSchema
+  .merge(educationSchema)
+  .merge(experienceSchema)
+  .merge(skillsSchema)
+  .merge(projectsSchema)
+  .merge(preferencesSchema)
+  .merge(finalDetailsSchema);
+
+type OnboardingFormValues = z.infer<typeof formSchema>;
+
+export default function OnboardingPage() {
+  const [currentStep, setCurrentStep] = useState(0);
+  const router = useRouter();
+  
+  const form = useForm<OnboardingFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+        relocation: false,
+        workModel: 'hybrid',
+        authorization: 'no',
+    }
+  });
+
+  const processForm = (data: OnboardingFormValues) => {
+    console.log(data);
+    router.push('/dashboard');
+  };
+
+  const nextStep = async () => {
+    let fields: (keyof OnboardingFormValues)[] = [];
+    if (currentStep === 0) fields = ['fullName', 'phone', 'location', 'dob'];
+    if (currentStep === 1) fields = ['university', 'degree', 'gpa', 'gradDate'];
+    if (currentStep === 2) fields = []; // All optional
+    if (currentStep === 3) fields = ['programming'];
+    if (currentStep === 4) fields = []; // All optional
+    if (currentStep === 5) fields = ['role', 'industry', 'workModel', 'startDate'];
+    if (currentStep === 6) fields = ['authorization', 'availability'];
+    
+    const isValid = await form.trigger(fields);
+    if (isValid) {
+      if (currentStep < steps.length - 1) {
+        setCurrentStep(step => step + 1);
+      } else {
+        form.handleSubmit(processForm)();
+      }
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 0) {
+      setCurrentStep(step => step - 1);
+    }
+  };
+
+  const progress = ((currentStep + 1) / steps.length) * 100;
+  
+  const StepIcon = steps[currentStep].icon;
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-dvh p-4 bg-background">
+      <Card className="w-full max-w-3xl bg-card/50 backdrop-blur-lg border-primary/20">
+        <CardHeader>
+          <div className="flex justify-center items-center mb-4">
+             {steps.map((step, index) => {
+                const Icon = step.icon;
+                return (
+                    <div key={step.id} className="flex items-center">
+                        <div className={`flex flex-col items-center ${index <= currentStep ? 'text-primary' : 'text-muted-foreground'}`}>
+                           <div className={`h-8 w-8 rounded-full flex items-center justify-center border-2 ${index <= currentStep ? 'border-primary' : 'border-muted'}`}>
+                               <Icon className="h-4 w-4" />
+                           </div>
+                           <p className="text-xs mt-1">{step.id}</p>
+                        </div>
+                        {index < steps.length - 1 && <div className={`flex-auto border-t-2 mx-2 ${index < currentStep ? 'border-primary' : 'border-muted'}`} />}
+                    </div>
+                )
+             })}
+          </div>
+          <Progress value={progress} className="h-1 [&>div]:bg-gradient-to-r [&>div]:from-primary/50 [&>div]:to-primary" />
+        </CardHeader>
+        <CardContent>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentStep}
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -50 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(processForm)} className="space-y-8">
+                  
+                  {/* Personal Info */}
+                  {currentStep === 0 && (
+                    <div className="space-y-6">
+                      <FormField control={form.control} name="fullName" render={({ field }) => (
+                        <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="phone" render={({ field }) => (
+                        <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="location" render={({ field }) => (
+                          <FormItem><FormLabel>Current Location</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="dob" render={({ field }) => (
+                          <FormItem><FormLabel>Date of Birth</FormLabel><FormControl><Input type="date" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="relocation" render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 border-primary/20"><FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl><div className="space-y-1 leading-none"><FormLabel>Open to relocation</FormLabel></div></FormItem>
+                      )} />
+                    </div>
+                  )}
+
+                  {/* Education */}
+                  {currentStep === 1 && (
+                    <div className="space-y-6">
+                      <FormField control={form.control} name="university" render={({ field }) => (
+                        <FormItem><FormLabel>University/College</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="degree" render={({ field }) => (
+                        <FormItem><FormLabel>Degree & Major</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="gpa" render={({ field }) => (
+                        <FormItem><FormLabel>GPA</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                       <FormField control={form.control} name="gradDate" render={({ field }) => (
+                        <FormItem><FormLabel>Expected Graduation Date</FormLabel><FormControl><Input type="month" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                       <FormField control={form.control} name="coursework" render={({ field }) => (
+                        <FormItem><FormLabel>Relevant Coursework</FormLabel><FormControl><Textarea {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                    </div>
+                  )}
+
+                  {/* Experience */}
+                  {currentStep === 2 && (
+                    <div className="space-y-6">
+                      <FormField control={form.control} name="internships" render={({ field }) => (
+                        <FormItem><FormLabel>Internships</FormLabel><FormControl><Textarea placeholder="Company, Role, Duration" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                       <FormField control={form.control} name="research" render={({ field }) => (
+                        <FormItem><FormLabel>Research Experience</FormLabel><FormControl><Textarea placeholder="Lab, Project, Duration" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                       <FormField control={form.control} name="volunteer" render={({ field }) => (
+                        <FormItem><FormLabel>Volunteer Work</FormLabel><FormControl><Textarea placeholder="Organization, Role, Duration" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                    </div>
+                  )}
+
+                  {/* Skills */}
+                  {currentStep === 3 && (
+                    <div className="space-y-6">
+                        <FormField control={form.control} name="programming" render={({ field }) => (
+                            <FormItem><FormLabel>Programming Languages</FormLabel><FormControl><Textarea placeholder="e.g. Python, JavaScript, Java" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="tools" render={({ field }) => (
+                            <FormItem><FormLabel>Tools & Technologies</FormLabel><FormControl><Textarea placeholder="e.g. Git, Docker, Figma" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="languages" render={({ field }) => (
+                            <FormItem><FormLabel>Spoken Languages</FormLabel><FormControl><Textarea placeholder="e.g. English, Spanish" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        )} />
+                    </div>
+                  )}
+                  
+                  {/* Projects */}
+                  {currentStep === 4 && (
+                    <div className="space-y-6">
+                        <FormField control={form.control} name="title" render={({ field }) => (
+                           <FormItem><FormLabel>Project Title</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="description" render={({ field }) => (
+                           <FormItem><FormLabel>Project Description</FormLabel><FormControl><Textarea {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="link" render={({ field }) => (
+                           <FormItem><FormLabel>Project Link</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        )} />
+                    </div>
+                  )}
+
+                  {/* Preferences */}
+                  {currentStep === 5 && (
+                    <div className="space-y-6">
+                      <FormField control={form.control} name="role" render={({ field }) => (
+                          <FormItem><FormLabel>Preferred Role</FormLabel><FormControl><Input placeholder="e.g. Software Engineer Intern" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="industry" render={({ field }) => (
+                          <FormItem><FormLabel>Preferred Industry</FormLabel><FormControl><Input placeholder="e.g. AI, Fintech, Health" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="workModel" render={({ field }) => (
+                          <FormItem><FormLabel>Work Model</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="remote" /></FormControl><FormLabel>Remote</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="hybrid" /></FormControl><FormLabel>Hybrid</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="onsite" /></FormControl><FormLabel>On-site</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                      )} />
+                      <FormField control={form.control} name="startDate" render={({ field }) => (
+                          <FormItem><FormLabel>Earliest Start Date</FormLabel><FormControl><Input type="date" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                      )} />
+                    </div>
+                  )}
+
+                  {/* Final Details */}
+                  {currentStep === 6 && (
+                     <div className="space-y-6">
+                        <FormField control={form.control} name="resume" render={({ field }) => (
+                          <FormItem><FormLabel>Resume</FormLabel><FormControl><Input type="file" accept=".pdf,.doc,.docx" className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        )} />
+                         <FormField control={form.control} name="coverLetter" render={({ field }) => (
+                          <FormItem><FormLabel>Cover Letter (Optional)</FormLabel><FormControl><Input type="file" accept=".pdf,.doc,.docx" className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="linkedin" render={({ field }) => (
+                          <FormItem><FormLabel>LinkedIn Profile</FormLabel><FormControl><Input placeholder="https://linkedin.com/in/..." {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="github" render={({ field }) => (
+                          <FormItem><FormLabel>GitHub Profile</FormLabel><FormControl><Input placeholder="https://github.com/..." {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormMessage /></FormItem>
+                        )} />
+                         <FormField control={form.control} name="authorization" render={({ field }) => (
+                          <FormItem><FormLabel>Work Authorization</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="yes" /></FormControl><FormLabel>Authorized</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="no" /></FormControl><FormLabel>Not Authorized</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="sponsorship" /></FormControl><FormLabel>Need Sponsorship</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                        )} />
+                         <FormField control={form.control} name="availability" render={({ field }) => (
+                          <FormItem><FormLabel>Availability</FormLabel><FormControl><Input placeholder="e.g. Summer 2025" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        )} />
+                     </div>
+                  )}
+
+                </form>
+              </Form>
+            </motion.div>
+          </AnimatePresence>
+          
+          <div className="mt-8 flex justify-between">
+            <Button variant="outline" onClick={prevStep} disabled={currentStep === 0} className="border-primary/30 hover:bg-primary/10 hover:text-primary">
+              <ArrowLeft className="mr-2 h-4 w-4" /> Previous
+            </Button>
+            <Button onClick={nextStep} className="group bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_hsl(var(--primary)/0.4)]">
+              {currentStep === steps.length - 1 ? 'Finish' : 'Next'}
+              {currentStep < steps.length - 1 && <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />}
+              {currentStep === steps.length - 1 && <CheckCircle className="ml-2 h-4 w-4" />}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
