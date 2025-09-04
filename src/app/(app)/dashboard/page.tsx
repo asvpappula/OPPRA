@@ -2,9 +2,10 @@
 'use client';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { FileText, Edit } from 'lucide-react';
+import { jobs } from '@/lib/mock-data';
+import JobCard from '@/components/dashboard/job-card';
 
 export default function DashboardPage() {
   const profileCompleteness = 80;
@@ -108,10 +109,18 @@ export default function DashboardPage() {
           <CardTitle>Internship Matches</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">Your matches will appear here once your profile is complete.</p>
-            <p className="text-sm text-muted-foreground/50">Our AI is scanning for your perfect opportunity.</p>
-          </div>
+          {jobs.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {jobs.map(job => (
+                    <JobCard key={job.id} job={job} />
+                ))}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+                <p className="text-muted-foreground">Your matches will appear here once your profile is complete.</p>
+                <p className="text-sm text-muted-foreground/50">Our AI is scanning for your perfect opportunity.</p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </motion.div>

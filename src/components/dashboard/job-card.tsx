@@ -57,7 +57,7 @@ export default function JobCard({ job }: { job: Job }) {
   const matchPercentage = matchResult ? Math.round(matchResult.score * 100) : 0;
 
   return (
-    <Card className="flex flex-col transition-all hover:shadow-lg hover:shadow-primary/10">
+    <Card className="flex flex-col transition-all hover:shadow-lg hover:shadow-primary/10 bg-card/50 border-primary/20">
       <CardHeader>
         <CardTitle>{job.title}</CardTitle>
         <CardDescription>{job.company}</CardDescription>
@@ -86,12 +86,12 @@ export default function JobCard({ job }: { job: Job }) {
       </CardContent>
       <CardFooter className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
         {!matchResult && (
-            <Button variant="outline" onClick={getMatch} disabled={isLoading} className="w-full sm:w-auto">
+            <Button variant="outline" onClick={getMatch} disabled={isLoading} className="w-full sm:w-auto border-primary/30 hover:bg-primary/10 hover:text-primary">
                 {isLoading ? <Loader2 className="animate-spin" /> : <Zap className="mr-2 h-4 w-4" />}
                 Get AI Match
             </Button>
         )}
-        <Button onClick={handleApply} disabled={isApplying} className="flex-1">
+        <Button onClick={handleApply} disabled={isApplying} className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_hsl(var(--primary)/0.4)]">
             {isApplying ? <Loader2 className="animate-spin" /> : "Apply with 1 Credit"}
             {!isApplying && <ArrowRight className="ml-2 h-4 w-4"/>}
         </Button>
