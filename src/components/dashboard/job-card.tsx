@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import type { Job } from "@/lib/mock-data";
-import { jobMatchAndRecommend } from "@/ai/flows/job-matching-and-recommendation";
+import { jobMatchAndRecommend } from "@/ai/flows/automated-application";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
