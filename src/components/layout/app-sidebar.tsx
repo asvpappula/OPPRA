@@ -31,7 +31,7 @@ export default function AppSidebar() {
         <SidebarHeader>
           <Link href="/dashboard" className="flex items-center gap-2" prefetch={false}>
             <Icons.logo className="w-7 h-7 text-primary" />
-            <span className="font-headline text-lg">HiraJobs</span>
+            <span className="font-headline text-lg">Vanta</span>
           </Link>
         </SidebarHeader>
 

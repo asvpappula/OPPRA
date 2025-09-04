@@ -53,8 +53,8 @@ const FeatureCard = ({ icon, title, description }: { icon: React.ReactNode, titl
 
 const GlowingButton = ({ children, asChild, href, className }: { children: React.ReactNode, asChild?: boolean, href?: string, className?: string }) => {
     const content = (
-        <Button 
-            size="lg" 
+        <Button
+            size="lg"
             className={cn(
                 "group relative overflow-hidden bg-black/30 border-2 border-cyan-400/50 text-white hover:bg-black/40 hover:border-cyan-400/80 transition-all duration-300 shadow-[0_0_15px_rgba(0,255,255,0.3),inset_0_0_10px_rgba(0,255,255,0.2)] hover:shadow-[0_0_25px_rgba(0,255,255,0.5),inset_0_0_14px_rgba(0,255,255,0.3)] font-semibold text-lg",
                 className
@@ -86,7 +86,7 @@ export default function LandingPage() {
                 transition={{ duration: 2 }}
             >
                 <div className="absolute inset-0 bg-black" />
-                <div 
+                <div
                     className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(124,58,237,0.1)_0,_rgba(124,58,237,0)_50%)]"
                     style={{ backgroundSize: '200% 200%' }}
                 />
@@ -111,7 +111,7 @@ export default function LandingPage() {
             <header className="relative z-20 px-4 lg:px-6 h-20 flex items-center">
                 <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
                     <Zap className="w-7 h-7 text-primary" />
-                    <span className="font-headline text-xl font-bold">HiraJobs</span>
+                    <span className="font-headline text-xl font-bold">Vanta</span>
                 </Link>
                 <nav className="ml-auto flex gap-2 sm:gap-4">
                      <Button asChild variant="ghost" className="hover:bg-primary/10 hover:text-primary">
@@ -171,7 +171,7 @@ export default function LandingPage() {
                              <h2 className="font-headline text-3xl md:text-4xl font-bold tracking-tight">Internship search is broken.</h2>
                             <p className="mt-4 text-muted-foreground md:text-lg">Too many tabs. Endless forms. We fix that.</p>
                         </motion.div>
-                        <motion.div 
+                        <motion.div
                             className="relative h-64 md:h-full flex items-center justify-center"
                             initial={{ opacity: 0, scale: 0.9 }}
                             whileInView={{ opacity: 1, scale: 1 }}
@@ -208,7 +208,7 @@ export default function LandingPage() {
                 {/* Showcase Section */}
                 <section className="w-full py-20 md:py-32">
                     <div className="container flex flex-col items-center">
-                        <motion.div 
+                        <motion.div
                             className="relative w-full max-w-5xl"
                             initial={{ opacity: 0, scale: 0.9, y: 50 }}
                             whileInView={{ opacity: 1, scale: 1, y: 0 }}
@@ -217,7 +217,7 @@ export default function LandingPage() {
                         >
                             <div className="absolute -inset-8 rounded-full bg-primary/10 opacity-50 blur-3xl"></div>
                             <GlassmorphicCard className="p-2">
-                                <Image src="https://picsum.photos/1200/675" data-ai-hint="dashboard job application" alt="HiraJobs Dashboard" width={1200} height={675} className="rounded-lg shadow-2xl shadow-primary/20" />
+                                <Image src="https://picsum.photos/1200/675" data-ai-hint="dashboard job application" alt="Vanta Dashboard" width={1200} height={675} className="rounded-lg shadow-2xl shadow-primary/20" />
                             </GlassmorphicCard>
                              <GlassmorphicCard className="absolute -bottom-8 -left-8 w-48 p-4">
                                 <p className="text-sm text-muted-foreground">Applications Sent</p>
@@ -244,7 +244,7 @@ export default function LandingPage() {
                                         <p className="text-sm text-muted-foreground">CS @ Stanford</p>
                                     </div>
                                 </div>
-                                <p className="text-sm text-muted-foreground italic">&quot;HiraJobs saved me countless hours. I landed my dream internship at a FAANG company in just 2 weeks!&quot;</p>
+                                <p className="text-sm text-muted-foreground italic">&quot;Vanta saved me countless hours. I landed my dream internship at a FAANG company in just 2 weeks!&quot;</p>
                             </GlassmorphicCard>
                              <GlassmorphicCard>
                                 <div className="flex items-center mb-4">
@@ -292,7 +292,7 @@ export default function LandingPage() {
             </main>
 
             <footer className="relative z-10 flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t border-white/10">
-                <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} HiraJobs. All rights reserved.</p>
+                <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} Vanta. All rights reserved.</p>
                 <nav className="sm:ml-auto flex gap-4 sm:gap-6">
                     <Link href="#" className="text-xs hover:underline underline-offset-4 text-muted-foreground" prefetch={false}>
                         Terms of Service

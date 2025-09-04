@@ -39,7 +39,7 @@ export default function SignupForm() {
         <CardHeader>
           <CardTitle>Create Your Account</CardTitle>
           <CardDescription>
-            Join HiraJobs and start your journey.
+            Join Vanta and start your journey.
           </CardDescription>
         </CardHeader>
         <CardContent>

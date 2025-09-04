@@ -41,7 +41,7 @@ export default function ApplicationsTable({ applications }: { applications: Appl
       <CardHeader>
         <CardTitle>Your Applications</CardTitle>
         <CardDescription>
-          A log of all jobs you&apos;ve applied to through HiraJobs.
+          A log of all jobs you&apos;ve applied to through Vanta.
         </CardDescription>
       </CardHeader>
       <CardContent>
