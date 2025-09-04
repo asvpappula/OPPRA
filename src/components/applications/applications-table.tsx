@@ -30,7 +30,7 @@ export default function ApplicationsTable({ applications }: { applications: Appl
         return (
             <Card>
                 <CardContent className="p-6 text-center">
-                    <p className="text-muted-foreground">You haven&apos;t applied to any jobs yet.</p>
+                    <p className="text-muted-foreground">You haven't applied to any jobs yet.</p>
                 </CardContent>
             </Card>
         )
@@ -41,7 +41,7 @@ export default function ApplicationsTable({ applications }: { applications: Appl
       <CardHeader>
         <CardTitle>Your Applications</CardTitle>
         <CardDescription>
-          A log of all jobs you&apos;ve applied to through Vanta.
+          A log of all jobs you've applied to through Service Hero.
         </CardDescription>
       </CardHeader>
       <CardContent>

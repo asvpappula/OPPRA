@@ -4,7 +4,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Vanta Firebase',
+  title: 'Service Hero',
   description: 'Land Your Dream Job with AI',
 };
 
