@@ -151,10 +151,23 @@ export default function LandingPage() {
                 <section className="w-full py-24 md:py-40 lg:py-48 text-center">
                     <div className="container px-4 md:px-6">
                          <motion.h1
-                            className="font-headline text-5xl md:text-7xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-white to-gray-400"
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, ease: 'easeOut' }}
+                            className="font-headline text-5xl md:text-7xl font-bold tracking-tighter"
+                             style={{
+                                color: 'white',
+                             }}
+                            animate={{
+                                textShadow: [
+                                    '0 0 4px #00e6e6, 0 0 10px #00e6e6, 0 0 20px #00e6e6, 0 0 40px #0073e6, 0 0 80px #0073e6',
+                                    '0 0 6px #00e6e6, 0 0 15px #00e6e6, 0 0 30px #00e6e6, 0 0 60px #0073e6',
+                                    '0 0 4px #00e6e6, 0 0 10px #00e6e6, 0 0 20px #00e6e6, 0 0 40px #0073e6, 0 0 80px #0073e6',
+                                ],
+                            }}
+                            transition={{
+                                duration: 2,
+                                repeat: Infinity,
+                                repeatType: 'mirror',
+                                ease: 'easeInOut',
+                            }}
                          >
                             The Future of Internships.
                         </motion.h1>
@@ -371,5 +384,7 @@ export default function LandingPage() {
         </div>
     );
 }
+
+    
 
     
