@@ -26,7 +26,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     exit={{ opacity: 0, x: 20 }}
                     transition={{ duration: 0.3 }}
                 >
-                    <div className="container mx-auto">
+                    <div>
                         {children}
                     </div>
                 </motion.div>
