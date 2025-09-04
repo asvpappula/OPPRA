@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, Bot, Target, BarChart, SlidersHorizontal, Sparkles, Briefcase, Zap } from 'lucide-react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
+
 
 const GlassmorphicCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
     <motion.div
@@ -94,6 +96,7 @@ const GlowingButton = ({ children, asChild, href, className }: { children: React
 };
 
 export default function LandingPage() {
+    const isMobile = useIsMobile();
     return (
         <div className="flex flex-col min-h-dvh bg-background overflow-x-hidden text-foreground">
             {/* Animated Background */}
@@ -154,20 +157,11 @@ export default function LandingPage() {
                             className="font-headline text-5xl md:text-7xl font-bold tracking-tighter"
                              style={{
                                 color: 'white',
+                                textShadow: '0 0 8px hsla(180, 100%, 50%, 0.5)'
                              }}
-                            animate={{
-                                textShadow: [
-                                    '0 0 4px #00e6e6, 0 0 10px #00e6e6, 0 0 20px #00e6e6, 0 0 40px #0073e6, 0 0 80px #0073e6',
-                                    '0 0 6px #00e6e6, 0 0 15px #00e6e6, 0 0 30px #00e6e6, 0 0 60px #0073e6',
-                                    '0 0 4px #00e6e6, 0 0 10px #00e6e6, 0 0 20px #00e6e6, 0 0 40px #0073e6, 0 0 80px #0073e6',
-                                ],
-                            }}
-                            transition={{
-                                duration: 2,
-                                repeat: Infinity,
-                                repeatType: 'mirror',
-                                ease: 'easeInOut',
-                            }}
+                            initial={{ opacity: 0, x: isMobile ? 0 : -100, y: isMobile ? 50 : 0 }}
+                            animate={{ opacity: 1, x: 0, y: 0, scale: [1, 1.02, 1] }}
+                            transition={{ duration: 0.8, ease: [0.77, 0, 0.175, 1] }}
                          >
                             The Future of Internships.
                         </motion.h1>
@@ -384,7 +378,3 @@ export default function LandingPage() {
         </div>
     );
 }
-
-    
-
-    
