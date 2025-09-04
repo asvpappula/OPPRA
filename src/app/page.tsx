@@ -27,36 +27,48 @@ const GlassmorphicCard = ({ children, className }: { children: React.ReactNode, 
     </motion.div>
 );
 
-const FeatureCard = ({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) => (
-    <GlassmorphicCard className="group flex flex-col items-center text-center p-8">
-        <motion.div
-            className="relative w-20 h-20 mb-6 flex items-center justify-center bg-primary/10 rounded-full border border-primary/20"
-            whileHover={{ scale: 1.1, rotate: 5 }}
-            transition={{ type: "spring", stiffness: 300 }}
-        >
-            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/20 to-transparent opacity-50 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="text-primary group-hover:scale-110 transition-transform duration-300">
-                {icon}
-            </div>
-             <motion.div
-                className="absolute inset-0 rounded-full border-2 border-primary/50"
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: [1, 1.2, 1], opacity: [0, 0.5, 0] }}
-                transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-             />
-        </motion.div>
-        <h3 className="font-headline text-xl font-bold mb-2">{title}</h3>
-        <p className="text-muted-foreground text-sm">{description}</p>
-    </GlassmorphicCard>
-);
-
+const featureList = [
+    {
+        icon: Bot,
+        title: "AI Resume Parsing",
+        description: "Instantly understands your resume.",
+    },
+    {
+        icon: Target,
+        title: "One-Click Apply",
+        description: "Hundreds of curated roles, one tap.",
+    },
+    {
+        icon: BarChart,
+        title: "Real-Time Tracking",
+        description: "Every status, one dashboard.",
+    },
+    {
+        icon: SlidersHorizontal,
+        title: "Smart Preferences",
+        description: "Dial in role, stack, location.",
+    },
+    {
+        icon: Sparkles,
+        title: "AI Cover Letters",
+        description: "Tailored drafts in seconds.",
+    },
+    {
+        icon: Briefcase,
+        title: "Curated Board",
+        description: "Top internships, updated daily.",
+    },
+];
 
 const GlowingButton = ({ children, asChild, href, className }: { children: React.ReactNode, asChild?: boolean, href?: string, className?: string }) => {
     const content = (
         <Button
             size="lg"
             className={cn(
-                "group relative overflow-hidden bg-black/30 border-2 border-cyan-400/50 text-white hover:bg-black/40 hover:border-cyan-400/80 transition-all duration-300 shadow-[0_0_15px_rgba(0,255,255,0.3),inset_0_0_10px_rgba(0,255,255,0.2)] hover:shadow-[0_0_25px_rgba(0,255,255,0.5),inset_0_0_14px_rgba(0,255,255,0.3)] font-semibold text-lg",
+                "group relative overflow-hidden bg-black/30 text-white hover:bg-black/40 transition-all duration-300 font-semibold text-lg",
+                "border-2 border-cyan-400/50 hover:border-cyan-400/80",
+                "shadow-[0_0_15px_rgba(0,255,255,0.3),inset_0_0_10px_rgba(0,255,255,0.2)]",
+                "hover:shadow-[0_0_25px_rgba(0,255,255,0.5),inset_0_0_14px_rgba(0,255,255,0.3)]",
                 className
             )}
         >
@@ -188,22 +200,66 @@ export default function LandingPage() {
                 {/* Features Section */}
                 <section className="w-full py-20 md:py-32">
                     <div className="container px-4 md:px-6">
-                        <div className="flex flex-col items-center space-y-4 text-center mb-12">
+                        <div className="flex flex-col items-center space-y-4 text-center mb-16">
                             <h2 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">An Unfair Advantage</h2>
                             <p className="max-w-[700px] text-muted-foreground md:text-xl">
                                 Our platform is packed with AI-powered features designed to get you hired, faster.
                             </p>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            <FeatureCard icon={<Bot size={32}/>} title="AI Resume Parsing" description="Our AI instantly understands your resume and builds your profile."/>
-                            <FeatureCard icon={<Target size={32}/>} title="One-Click Apply" description="Apply to hundreds of curated jobs with a single click."/>
-                            <FeatureCard icon={<BarChart size={32}/>} title="Real-time Tracking" description="Monitor your application status from a single, unified dashboard."/>
-                            <FeatureCard icon={<SlidersHorizontal size={32}/>} title="Smart Preferences" description="Fine-tune your job search to match your exact career goals."/>
-                            <FeatureCard icon={<Sparkles size={32}/>} title="AI-Generated Cover Letters" description="Create tailored cover letters for each application in seconds."/>
-                            <FeatureCard icon={<Briefcase size={32}/>} title="Curated Job Board" description="Access exclusive internships from top companies and startups."/>
+                        
+                        <div className="relative flex items-center justify-center min-h-[500px]">
+                            {/* Central Core */}
+                            <motion.div 
+                                className="relative z-10 flex flex-col items-center justify-center w-56 h-56 p-4 bg-black/30 border border-cyan-400/30 rounded-full shadow-[0_0_30px_rgba(0,255,255,0.2)]"
+                                initial={{ opacity: 0, scale: 0.5 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                transition={{ duration: 0.8, ease: 'easeOut' }}
+                                viewport={{ once: true, amount: 0.5 }}
+                            >
+                                <h3 className="text-xl font-bold text-center text-white font-headline">Automate Your Internship Search</h3>
+                            </motion.div>
+
+                            {/* Orbiting Features */}
+                            {featureList.map((feature, index) => {
+                                const angle = (index / featureList.length) * 2 * Math.PI;
+                                const radius = 250;
+                                const x = Math.cos(angle) * radius;
+                                const y = Math.sin(angle) * radius;
+                                const Icon = feature.icon;
+
+                                return (
+                                    <motion.div
+                                        key={feature.title}
+                                        className="absolute group"
+                                        initial={{ x: 0, y: 0, opacity: 0 }}
+                                        whileInView={{ x, y, opacity: 1 }}
+                                        transition={{ 
+                                            type: "spring", 
+                                            stiffness: 50, 
+                                            damping: 10,
+                                            delay: 0.2 + index * 0.1
+                                        }}
+                                        viewport={{ once: true, amount: 0.3 }}
+                                    >
+                                        <div className="relative flex flex-col items-center text-center">
+                                            <motion.div 
+                                                className="flex items-center justify-center w-20 h-20 bg-black/50 border border-cyan-400/30 rounded-full cursor-pointer shadow-[0_0_15px_rgba(0,255,255,0.15)] transition-all duration-300 group-hover:shadow-[0_0_25px_rgba(0,255,255,0.3)] group-hover:border-cyan-400/70"
+                                                whileHover={{ scale: 1.1, y: -5 }}
+                                            >
+                                                <Icon className="w-8 h-8 text-cyan-400 transition-colors duration-300 group-hover:text-white" />
+                                            </motion.div>
+                                            <div className="absolute top-24 w-40 p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/50 backdrop-blur-sm border border-white/10 rounded-lg">
+                                                <h4 className="font-bold text-white font-headline">{feature.title}</h4>
+                                                <p className="text-xs text-muted-foreground">{feature.description}</p>
+                                            </div>
+                                        </div>
+                                    </motion.div>
+                                );
+                            })}
                         </div>
                     </div>
                 </section>
+
 
                 {/* Showcase Section */}
                 <section className="w-full py-20 md:py-32">
