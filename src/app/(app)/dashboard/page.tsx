@@ -1,14 +1,41 @@
 
 'use client';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, Edit } from 'lucide-react';
-import { jobs } from '@/lib/mock-data';
+import { FileText, Edit, Search, Loader2 } from 'lucide-react';
+import type { Job } from '@/lib/mock-data';
 import JobCard from '@/components/dashboard/job-card';
+import { findInternships } from '@/ai/flows/find-internships';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
   const profileCompleteness = 80;
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  const handleFindInternships = async () => {
+      setIsLoading(true);
+      try {
+          const result = await findInternships({ role: "Software Engineering Internships" });
+          setJobs(result.jobs);
+          toast({
+              title: "Internships Found!",
+              description: `We found ${result.jobs.length} opportunities for you.`,
+          });
+      } catch (error) {
+          console.error("Failed to find internships:", error);
+          toast({
+              title: "Error",
+              description: "Could not find internships. Please try again.",
+              variant: "destructive",
+          });
+      } finally {
+          setIsLoading(false);
+      }
+  };
 
   return (
     <motion.div
@@ -117,8 +144,12 @@ export default function DashboardPage() {
             </div>
           ) : (
             <div className="text-center py-12">
-                <p className="text-muted-foreground">Your matches will appear here once your profile is complete.</p>
-                <p className="text-sm text-muted-foreground/50">Our AI is scanning for your perfect opportunity.</p>
+                <p className="text-muted-foreground mb-4">Click the button to find internships that match your profile.</p>
+                <Button onClick={handleFindInternships} disabled={isLoading}>
+                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+                    {isLoading ? "Searching..." : "Find Internships"}
+                </Button>
+                <p className="text-sm text-muted-foreground/50 mt-4">Our AI will scan for your perfect opportunity.</p>
             </div>
           )}
         </CardContent>
