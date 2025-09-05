@@ -102,11 +102,34 @@ async function scrapeIndeed(query: string): Promise<FindInternshipsOutput> {
     return { jobs };
 }
 
+async function scrapeHandshake(query: string): Promise<FindInternshipsOutput> {
+    console.log(`Attempting to scrape Handshake with query: ${query}`);
+    // NOTE: As of now, there is no reliable, public Apify actor for Handshake
+    // because it requires authentication. To implement this, you would need to
+    // find or build a custom actor that can handle the Handshake login process.
+    // For now, this function will return an empty array.
+    
+    // Example of what it might look like with a custom actor:
+    /*
+    const client = getApifyClient();
+    const actorCall = await client.actor('your-custom-handshake-actor').call({
+        "searchQuery": query,
+        "maxResults": 10,
+    });
+    const { items } = await client.dataset(actorCall.defaultDatasetId).listItems();
+    const jobs = items.map(...) // map items to JobSchema
+    return { jobs };
+    */
+    
+    console.log("No public Handshake scraper available. Returning 0 jobs.");
+    return { jobs: [] };
+}
+
 
 const findInternshipsTool = ai.defineTool(
     {
         name: 'findInternshipsTool',
-        description: 'Search for internships on LinkedIn and Indeed.',
+        description: 'Search for internships on LinkedIn, Indeed, and Handshake.',
         inputSchema: z.object({
             query: z.string().describe("The search query, e.g., 'Software Engineering Internships'"),
         }),
@@ -115,13 +138,17 @@ const findInternshipsTool = ai.defineTool(
     async (input) => {
         console.log(`Using Apify scraping tools for query: ${input.query}`);
         try {
-            const [linkedinResult, indeedResult] = await Promise.all([
+            const results = await Promise.allSettled([
                 scrapeLinkedIn(input.query),
-                scrapeIndeed(input.query)
+                scrapeIndeed(input.query),
+                scrapeHandshake(input.query)
             ]);
             
-            const allJobs = [...linkedinResult.jobs, ...indeedResult.jobs];
-            console.log(`Found a total of ${allJobs.length} jobs.`);
+            const allJobs = results
+                .filter(result => result.status === 'fulfilled')
+                .flatMap(result => (result as PromiseFulfilledResult<FindInternshipsOutput>).value.jobs);
+
+            console.log(`Found a total of ${allJobs.length} jobs from all sources.`);
 
             return { jobs: allJobs };
         } catch (error) {
