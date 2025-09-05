@@ -192,15 +192,6 @@ const findInternshipsTool = ai.defineTool(
 );
 
 
-const prompt = ai.definePrompt({
-  name: 'findInternshipsPrompt',
-  input: {schema: FindInternshipsInputSchema},
-  output: {schema: FindInternshipsOutputSchema},
-  prompt: `You are an expert at finding internships. Use the provided tools to find internships for the given role.
-Role: {{{role}}}`,
-  tools: [findInternshipsTool],
-});
-
 const findInternshipsFlow = ai.defineFlow(
   {
     name: 'findInternshipsFlow',
@@ -208,11 +199,7 @@ const findInternshipsFlow = ai.defineFlow(
     outputSchema: FindInternshipsOutputSchema,
   },
   async input => {
-    // The prompt will call the findInternshipsTool
-    const {output} = await prompt(input);
-    
-    // The output can sometimes be null if the model decides not to call the tool.
-    // We'll return an empty array in that case.
-    return output || { jobs: [] };
+    // Call the tool directly to avoid any JSON parsing issues from a text prompt.
+    return await findInternshipsTool({ query: input.role });
   }
 );
