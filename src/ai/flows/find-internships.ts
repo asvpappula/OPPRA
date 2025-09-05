@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Finds internships based on a user's role preference.
@@ -9,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { ApifyClient } from 'apify-client';
 
 const FindInternshipsInputSchema = z.object({
   role: z.string().describe('The desired internship role.'),
@@ -20,9 +22,10 @@ const JobSchema = z.object({
     title: z.string().describe("The title of the job."),
     company: z.string().describe("The company offering the job."),
     location: z.string().describe("The location of the job."),
-    type: z.enum(["Full-time", "Part-time", "Contract"]).describe("The type of employment."),
+    type: z.enum(["Full-time", "Part-time", "Contract", "Internship"]).describe("The type of employment."),
     description: z.string().describe("A description of the job."),
     postedAt: z.string().describe("The date the job was posted."),
+    url: z.string().url().describe("The direct URL to the job posting.")
 });
 
 const FindInternshipsOutputSchema = z.object({
@@ -34,38 +37,85 @@ export async function findInternships(input: FindInternshipsInput): Promise<Find
   return findInternshipsFlow(input);
 }
 
-// Placeholder for a real web scraping function
+
+// This function now uses Apify to scrape a job site.
 async function scrapeJobSites(query: string): Promise<FindInternshipsOutput> {
-    console.log(`[Placeholder] Scraping job sites for: ${query}`);
-    // In a real implementation, you would use a library like Cheerio, Puppeteer, or a third-party API
-    // from a service like Bright Data or Apify to scrape job boards.
-    // The result would be an array of job objects matching the FindInternshipsOutputSchema.
+    console.log(`Starting Apify scrape for: ${query}`);
+
+    if (!process.env.APIFY_TOKEN) {
+        console.error("APIFY_TOKEN is not set in .env file.");
+        throw new Error("Apify token is not configured.");
+    }
     
-    // For now, we'll return a sample of what the output should look like.
-    // This structure should be maintained by your actual scraping logic.
-    return {
-        jobs: [
-            {
-                id: 'real-swe-google-1',
-                title: 'Software Engineer Intern (from live scraper)',
-                company: 'Google',
-                location: 'Mountain View, CA',
-                type: 'Full-time',
-                description: 'This is a placeholder for a real, scraped job description. You would work on core Google products and services.',
-                postedAt: new Date().toISOString(),
-            },
-            {
-                id: 'real-swe-meta-1',
-                title: 'Software Engineering Intern (from live scraper)',
-                company: 'Meta',
-                location: 'Menlo Park, CA',
-                type: 'Full-time',
-                description: 'This is a placeholder for a real, scraped job description. Join us for a 12-week internship.',
-                postedAt: new Date().toISOString(),
-            }
+    const client = new ApifyClient({
+        token: process.env.APIFY_TOKEN,
+    });
+
+    // We will use the generic 'apify/web-scraper' actor.
+    // This example is configured for a mock job site, but can be adapted.
+    // In a real scenario, you might have different actors for different job boards.
+    const actorCall = await client.actor('apify/web-scraper').call({
+        "startUrls": [
+            { "url": `https://web-scraper-demo.apify.org/search?q=${encodeURIComponent(query)}` }
         ],
-    };
+        "pageFunction": `
+            async function pageFunction(context) {
+                const { $, request, log } = context;
+                if (request.label === 'DETAIL') {
+                    const title = $('header h1').text();
+                    const company = $('.vendor').text();
+                    const location = $('.location').text(); // Placeholder
+                    const description = $('.description').text();
+                    
+                    const job = {
+                        title,
+                        company,
+                        description,
+                        location: location || 'N/A',
+                        url: request.url,
+                    };
+                    return job;
+                }
+
+                log.info('Scraping search results.');
+                const jobs = [];
+                for (const el of $('.product-card')) {
+                    const title = $(el).find('.title').text();
+                    const url = $(el).find('a').attr('href');
+                    
+                    jobs.push({
+                        title: title,
+                        company: 'DemoCorp', // Placeholder for demo
+                        location: 'Remote', // Placeholder
+                        type: 'Internship',
+                        description: $(el).find('.description').text(),
+                        postedAt: new Date().toISOString(),
+                        id: url.split('/').pop(),
+                        url: url
+                    });
+                }
+                return jobs;
+            }
+        `
+    });
+
+    const { items } = await client.dataset(actorCall.defaultDatasetId).listItems();
+    
+    // The items from the scraper need to be mapped to our JobSchema.
+    const jobs = items.map((item: any) => ({
+        id: item.id || item.url,
+        title: item.title,
+        company: item.company,
+        location: item.location,
+        type: "Internship", // Assume all scraped jobs are internships for this flow
+        description: item.description,
+        postedAt: item.postedAt || new Date().toISOString(),
+        url: item.url,
+    }));
+
+    return { jobs };
 }
+
 
 const findInternshipsTool = ai.defineTool(
     {
@@ -77,10 +127,27 @@ const findInternshipsTool = ai.defineTool(
         outputSchema: FindInternshipsOutputSchema
     },
     async (input) => {
-        // This now calls our placeholder scraping function.
-        // Replace the implementation of scrapeJobSites to use a real service.
-        console.log(`Using live scraping tool for query: ${input.query}`);
-        return await scrapeJobSites(input.query);
+        console.log(`Using Apify scraping tool for query: ${input.query}`);
+        try {
+            return await scrapeJobSites(input.query);
+        } catch (error) {
+            console.error("Apify scraping failed:", error);
+            // Fallback to mock data if the scrape fails.
+             return {
+                jobs: [
+                    {
+                        id: 'fallback-swe-google-1',
+                        title: 'Software Engineer Intern (Fallback)',
+                        company: 'Google',
+                        location: 'Mountain View, CA',
+                        type: 'Internship',
+                        description: 'This is a fallback job description. The live scrape failed.',
+                        postedAt: new Date().toISOString(),
+                        url: 'https://careers.google.com/'
+                    }
+                ],
+            };
+        }
     }
 );
 
@@ -102,6 +169,8 @@ const findInternshipsFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    // The output can sometimes be null if the model decides not to call the tool.
+    // We'll return an empty array in that case.
+    return output || { jobs: [] };
   }
 );
