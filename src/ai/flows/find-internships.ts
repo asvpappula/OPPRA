@@ -37,30 +37,28 @@ export async function findInternships(input: FindInternshipsInput): Promise<Find
   return findInternshipsFlow(input);
 }
 
-
-async function scrapeLinkedIn(query: string): Promise<FindInternshipsOutput> {
-    console.log(`Starting Apify scrape for LinkedIn with query: ${query}`);
-
+function getApifyClient(): ApifyClient {
     if (!process.env.APIFY_TOKEN) {
         console.error("APIFY_TOKEN is not set in .env file.");
         throw new Error("Apify token is not configured.");
     }
-    
-    const client = new ApifyClient({
-        token: process.env.APIFY_TOKEN,
-    });
+    return new ApifyClient({ token: process.env.APIFY_TOKEN });
+}
+
+async function scrapeLinkedIn(query: string): Promise<FindInternshipsOutput> {
+    console.log(`Starting Apify scrape for LinkedIn with query: ${query}`);
+    const client = getApifyClient();
     
     // Using a specialized LinkedIn scraper actor for better reliability
     const actorCall = await client.actor('surayareddy/linkedin-jobs-scraper').call({
         "search_keywords": query,
         "location": "United States", // You can make this dynamic later
         "max_pages": 1, // Limit for demo purposes
-        "max_jobs": 20, // Limit for demo purposes
+        "max_jobs": 10, // Limit for demo purposes
     });
 
     const { items } = await client.dataset(actorCall.defaultDatasetId).listItems();
     
-    // The items from the scraper need to be mapped to our JobSchema.
     const jobs = items.map((item: any) => ({
         id: item.job_id || item.job_url,
         title: item.job_title,
@@ -72,6 +70,35 @@ async function scrapeLinkedIn(query: string): Promise<FindInternshipsOutput> {
         url: item.job_url,
     }));
 
+    console.log(`Found ${jobs.length} jobs on LinkedIn.`);
+    return { jobs };
+}
+
+async function scrapeIndeed(query: string): Promise<FindInternshipsOutput> {
+    console.log(`Starting Apify scrape for Indeed with query: ${query}`);
+    const client = getApifyClient();
+    
+    const actorCall = await client.actor('dtrungtin/indeed-scraper').call({
+        "positions": query,
+        "country": "US",
+        "location": "United States",
+        "maxItems": 10, // Limit for demo purposes
+    });
+
+    const { items } = await client.dataset(actorCall.defaultDatasetId).listItems();
+
+    const jobs = items.map((item: any) => ({
+        id: item.jobKey || item.url,
+        title: item.title,
+        company: item.company,
+        location: item.location,
+        type: "Internship",
+        description: item.summary || "No description available.",
+        postedAt: item.postedAt || new Date().toISOString(),
+        url: item.url,
+    }));
+    
+    console.log(`Found ${jobs.length} jobs on Indeed.`);
     return { jobs };
 }
 
@@ -79,17 +106,24 @@ async function scrapeLinkedIn(query: string): Promise<FindInternshipsOutput> {
 const findInternshipsTool = ai.defineTool(
     {
         name: 'findInternshipsTool',
-        description: 'Search for internships on LinkedIn.',
+        description: 'Search for internships on LinkedIn and Indeed.',
         inputSchema: z.object({
             query: z.string().describe("The search query, e.g., 'Software Engineering Internships'"),
         }),
         outputSchema: FindInternshipsOutputSchema
     },
     async (input) => {
-        console.log(`Using Apify LinkedIn scraping tool for query: ${input.query}`);
+        console.log(`Using Apify scraping tools for query: ${input.query}`);
         try {
-            // In a real app, you might call different scrapers here and merge the results.
-            return await scrapeLinkedIn(input.query);
+            const [linkedinResult, indeedResult] = await Promise.all([
+                scrapeLinkedIn(input.query),
+                scrapeIndeed(input.query)
+            ]);
+            
+            const allJobs = [...linkedinResult.jobs, ...indeedResult.jobs];
+            console.log(`Found a total of ${allJobs.length} jobs.`);
+
+            return { jobs: allJobs };
         } catch (error) {
             console.error("Apify scraping failed:", error);
             // Fallback to mock data if the scrape fails.
