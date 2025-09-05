@@ -91,7 +91,8 @@ const finalDetailsSchema = z.object({
     availability: z.string().min(1, 'Availability is required'),
 });
 
-const formSchema = personalInfoSchema
+const formSchema = z.object({})
+  .merge(personalInfoSchema)
   .merge(educationSchema)
   .merge(experienceSchema)
   .merge(skillsSchema)
@@ -337,61 +338,119 @@ export default function OnboardingPage() {
                   {currentStep === 5 && (
                     <div className="space-y-6">
                       <FormField control={form.control} name="role" render={({ field }) => (
-                          <FormItem><FormLabel>Preferred Role</FormLabel><FormControl><Input placeholder="e.g. Software Engineer Intern" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Preferred Role</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={form.control} name="industry" render={({ field }) => (
-                          <FormItem><FormLabel>Preferred Industry</FormLabel><FormControl><Input placeholder="e.g. AI, Fintech, Health" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Preferred Industry</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                       )} />
-                      <FormField control={form.control} name="workModel" render={({ field }) => (
-                          <FormItem><FormLabel>Work Model</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="remote" /></FormControl><FormLabel>Remote</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="hybrid" /></FormControl><FormLabel>Hybrid</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="onsite" /></FormControl><FormLabel>On-site</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
-                      )} />
+                      <FormField
+                          control={form.control}
+                          name="workModel"
+                          render={({ field }) => (
+                            <FormItem className="space-y-3">
+                              <FormLabel>Preferred Work Model</FormLabel>
+                              <FormControl>
+                                <RadioGroup defaultValue={field.value} onValueChange={field.onChange} className="flex flex-col space-y-1">
+                                  <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl>
+                                      <RadioGroupItem value="remote" />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">Remote</FormLabel>
+                                  </FormItem>
+                                  <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl>
+                                      <RadioGroupItem value="onsite" />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">On-site</FormLabel>
+                                  </FormItem>
+                                  <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl>
+                                      <RadioGroupItem value="hybrid" />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">Hybrid</FormLabel>
+                                  </FormItem>
+                                </RadioGroup>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                       <FormField control={form.control} name="startDate" render={({ field }) => (
-                          <FormItem><FormLabel>Earliest Start Date</FormLabel><FormControl><Input type="date" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Ideal Start Date</FormLabel><FormControl><Input type="month" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                       )} />
                     </div>
                   )}
 
                   {/* Final Details */}
                   {currentStep === 6 && (
-                     <div className="space-y-6">
+                    <div className="space-y-6">
                         <FormField control={form.control} name="resume" render={({ field }) => (
-                          <FormItem><FormLabel>Resume</FormLabel><FormControl><Input type="file" accept=".pdf,.doc,.docx" className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                           <FormItem><FormLabel>Resume</FormLabel><FormControl><Input type="file" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                         )} />
-                         <FormField control={form.control} name="coverLetter" render={({ field }) => (
-                          <FormItem><FormLabel>Cover Letter (Optional)</FormLabel><FormControl><Input type="file" accept=".pdf,.doc,.docx" className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                        <FormField control={form.control} name="coverLetter" render={({ field }) => (
+                           <FormItem><FormLabel>Cover Letter</FormLabel><FormControl><Input type="file" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="linkedin" render={({ field }) => (
-                          <FormItem><FormLabel>LinkedIn Profile</FormLabel><FormControl><Input placeholder="https://linkedin.com/in/..." {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                           <FormItem><FormLabel>LinkedIn Profile</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="github" render={({ field }) => (
-                          <FormItem><FormLabel>GitHub Profile</FormLabel><FormControl><Input placeholder="https://github.com/..." {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                           <FormItem><FormLabel>GitHub Profile</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                         )} />
-                         <FormField control={form.control} name="authorization" render={({ field }) => (
-                          <FormItem><FormLabel>Work Authorization</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="yes" /></FormControl><FormLabel>Authorized</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="no" /></FormControl><FormLabel>Not Authorized</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="sponsorship" /></FormControl><FormLabel>Need Sponsorship</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                        <FormField
+                          control={form.control}
+                          name="authorization"
+                          render={({ field }) => (
+                            <FormItem className="space-y-3">
+                              <FormLabel>US Work Authorization</FormLabel>
+                              <FormControl>
+                                <RadioGroup defaultValue={field.value} onValueChange={field.onChange} className="flex flex-col space-y-1">
+                                  <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl>
+                                      <RadioGroupItem value="yes" />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">Yes</FormLabel>
+                                  </FormItem>
+                                  <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl>
+                                      <RadioGroupItem value="no" />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">No</FormLabel>
+                                  </FormItem>
+                                  <FormItem className="flex items-center space-x-3 space-y-0">
+                                    <FormControl>
+                                      <RadioGroupItem value="sponsorship" />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">Need Sponsorship</FormLabel>
+                                  </FormItem>
+                                </RadioGroup>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField control={form.control} name="availability" render={({ field }) => (
+                           <FormItem><FormLabel>Availability</FormLabel><FormControl><Input {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                         )} />
-                         <FormField control={form.control} name="availability" render={({ field }) => (
-                          <FormItem><FormLabel>Availability</FormLabel><FormControl><Input placeholder="e.g. Summer 2025" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
-                        )} />
-                     </div>
+                    </div>
                   )}
 
+                  <div className="flex justify-between">
+                    <Button variant="secondary" onClick={prevStep} disabled={currentStep === 0}>
+                      <ArrowLeft className="mr-2 h-4 w-4" />
+                      Previous
+                    </Button>
+                    <Button onClick={nextStep}>
+                      {currentStep === steps.length - 1 ? 'Submit' : 'Next'}
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </div>
                 </form>
               </Form>
             </motion.div>
           </AnimatePresence>
-          
-          <div className="mt-8 flex justify-between">
-            <Button variant="outline" onClick={prevStep} disabled={currentStep === 0} className="border-primary/30 hover:bg-primary/10 hover:text-primary">
-              <ArrowLeft className="mr-2 h-4 w-4" /> Previous
-            </Button>
-            <Button onClick={nextStep} className="group bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_hsl(var(--primary)/0.4)]">
-              {currentStep === steps.length - 1 ? 'Finish' : 'Next'}
-              {currentStep < steps.length - 1 && <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />}
-              {currentStep === steps.length - 1 && <CheckCircle className="ml-2 h-4 w-4" />}
-            </Button>
-          </div>
         </CardContent>
       </Card>
     </div>
   );
 }
+
