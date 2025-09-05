@@ -33,7 +33,7 @@ export default function Header() {
             <Button variant="ghost" size="icon" className="rounded-full">
               <Avatar className="h-9 w-9">
                 <AvatarImage
-                    src="https://placehold.co/100x100/000000/FFFFFF?text=U"
+                    src="https://picsum.photos/100"
                     alt="User avatar"
                     data-ai-hint="user avatar"
                 />
