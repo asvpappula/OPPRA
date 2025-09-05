@@ -32,14 +32,13 @@ export default function ProfileForm() {
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    // Mock data for initial state
     defaultValues: {
-      name: "Jane Doe",
-      email: "jane.doe@example.com",
-      phone: "123-456-7890",
-      experience: "5 years as a Senior Software Engineer at TechCorp, building scalable web applications with React and Node.js.\n3 years as a Frontend Developer at WebStart, focusing on UI/UX and performance.",
-      education: "B.S. in Computer Science from University of Technology.",
-      skills: "React, TypeScript, Node.js, Python, SQL, AWS, Docker, Kubernetes",
+      name: "",
+      email: "",
+      phone: "",
+      experience: "",
+      education: "",
+      skills: "",
     },
     mode: "onChange",
   });

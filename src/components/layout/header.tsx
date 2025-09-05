@@ -32,12 +32,9 @@ export default function Header() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-full">
               <Avatar className="h-9 w-9">
-                <Image
-                    src="https://picsum.photos/100"
-                    width={36}
-                    height={36}
+                <AvatarImage
+                    src="https://placehold.co/100x100/000000/FFFFFF?text=U"
                     alt="User avatar"
-                    className="rounded-full"
                     data-ai-hint="user avatar"
                 />
                 <AvatarFallback>U</AvatarFallback>

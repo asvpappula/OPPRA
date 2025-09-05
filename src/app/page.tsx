@@ -106,7 +106,7 @@ export default function LandingPage() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 2 }}
             >
-                <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-blue-900" />
+                <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-gray-900" />
                 <div
                     className="absolute inset-0 opacity-20"
                     style={{
@@ -206,7 +206,7 @@ export default function LandingPage() {
                             transition={{ duration: 0.7 }}
                             viewport={{ once: true, amount: 0.5 }}
                         >
-                           <Image src="https://picsum.photos/600/400" data-ai-hint="resume transformation" alt="Holographic Resume" width={600} height={400} className="rounded-lg opacity-50" />
+                           <Image src="https://placehold.co/600x400/000000/FFFFFF?text=Vision" data-ai-hint="resume transformation" alt="Holographic Resume" width={600} height={400} className="rounded-lg opacity-50" />
                             <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background"></div>
                             <p className="relative z-10 font-mono text-primary animate-pulse">Scanning for opportunities...</p>
                         </motion.div>
@@ -289,7 +289,7 @@ export default function LandingPage() {
                         >
                             <div className="absolute -inset-8 rounded-full bg-primary/10 opacity-50 blur-3xl"></div>
                             <GlassmorphicCard className="p-2">
-                                <Image src="https://picsum.photos/1200/675" data-ai-hint="dashboard job application" alt="OPPRA Dashboard" width={1200} height={675} className="rounded-lg shadow-2xl shadow-primary/20" />
+                                <Image src="https://placehold.co/1200x675/000000/FFFFFF?text=Dashboard" data-ai-hint="dashboard job application" alt="OPPRA Dashboard" width={1200} height={675} className="rounded-lg shadow-2xl shadow-primary/20" />
                             </GlassmorphicCard>
                              <GlassmorphicCard className="absolute -bottom-8 -left-8 w-48 p-4">
                                 <p className="text-sm text-muted-foreground">Applications Sent</p>
@@ -310,7 +310,7 @@ export default function LandingPage() {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                              <GlassmorphicCard>
                                 <div className="flex items-center mb-4">
-                                    <Image src="https://picsum.photos/100" data-ai-hint="student avatar" width={48} height={48} alt="Student Avatar" className="rounded-full mr-4 border-2 border-primary/50" />
+                                    <Image src="https://placehold.co/100x100/000000/FFFFFF?text=S" data-ai-hint="student avatar" width={48} height={48} alt="Student Avatar" className="rounded-full mr-4 border-2 border-primary/50" />
                                     <div>
                                         <p className="font-semibold">Sarah L.</p>
                                         <p className="text-sm text-muted-foreground">CS @ Stanford</p>
@@ -320,7 +320,7 @@ export default function LandingPage() {
                             </GlassmorphicCard>
                              <GlassmorphicCard>
                                 <div className="flex items-center mb-4">
-                                    <Image src="https://picsum.photos/100" data-ai-hint="student avatar" width={48} height={48} alt="Student Avatar" className="rounded-full mr-4 border-2 border-primary/50" />
+                                    <Image src="https://placehold.co/100x100/000000/FFFFFF?text=M" data-ai-hint="student avatar" width={48} height={48} alt="Student Avatar" className="rounded-full mr-4 border-2 border-primary/50" />
                                     <div>
                                         <p className="font-semibold">Mike C.</p>
                                         <p className="text-sm text-muted-foreground">Finance @ NYU</p>
@@ -330,7 +330,7 @@ export default function LandingPage() {
                             </GlassmorphicCard>
                             <GlassmorphicCard>
                                 <div className="flex items-center mb-4">
-                                    <Image src="https://picsum.photos/100" data-ai-hint="student avatar" width={48} height={48} alt="Student Avatar" className="rounded-full mr-4 border-2 border-primary/50" />
+                                    <Image src="https://placehold.co/100x100/000000/FFFFFF?text=J" data-ai-hint="student avatar" width={48} height={48} alt="Student Avatar" className="rounded-full mr-4 border-2 border-primary/50" />
                                     <div>
                                         <p className="font-semibold">Jennifer A.</p>
                                         <p className="text-sm text-muted-foreground">Design @ RISD</p>
@@ -377,5 +377,3 @@ export default function LandingPage() {
         </div>
     );
 }
-
-    
