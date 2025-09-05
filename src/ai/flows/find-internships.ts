@@ -38,9 +38,8 @@ export async function findInternships(input: FindInternshipsInput): Promise<Find
 }
 
 
-// This function now uses Apify to scrape a job site.
-async function scrapeJobSites(query: string): Promise<FindInternshipsOutput> {
-    console.log(`Starting Apify scrape for: ${query}`);
+async function scrapeLinkedIn(query: string): Promise<FindInternshipsOutput> {
+    console.log(`Starting Apify scrape for LinkedIn with query: ${query}`);
 
     if (!process.env.APIFY_TOKEN) {
         console.error("APIFY_TOKEN is not set in .env file.");
@@ -50,67 +49,27 @@ async function scrapeJobSites(query: string): Promise<FindInternshipsOutput> {
     const client = new ApifyClient({
         token: process.env.APIFY_TOKEN,
     });
-
-    // We will use the generic 'apify/web-scraper' actor.
-    // This example is configured for a mock job site, but can be adapted.
-    // In a real scenario, you might have different actors for different job boards.
-    const actorCall = await client.actor('apify/web-scraper').call({
-        "startUrls": [
-            { "url": `https://web-scraper-demo.apify.org/search?q=${encodeURIComponent(query)}` }
-        ],
-        "pageFunction": `
-            async function pageFunction(context) {
-                const { $, request, log } = context;
-                if (request.label === 'DETAIL') {
-                    const title = $('header h1').text();
-                    const company = $('.vendor').text();
-                    const location = $('.location').text(); // Placeholder
-                    const description = $('.description').text();
-                    
-                    const job = {
-                        title,
-                        company,
-                        description,
-                        location: location || 'N/A',
-                        url: request.url,
-                    };
-                    return job;
-                }
-
-                log.info('Scraping search results.');
-                const jobs = [];
-                for (const el of $('.product-card')) {
-                    const title = $(el).find('.title').text();
-                    const url = $(el).find('a').attr('href');
-                    
-                    jobs.push({
-                        title: title,
-                        company: 'DemoCorp', // Placeholder for demo
-                        location: 'Remote', // Placeholder
-                        type: 'Internship',
-                        description: $(el).find('.description').text(),
-                        postedAt: new Date().toISOString(),
-                        id: url.split('/').pop(),
-                        url: url
-                    });
-                }
-                return jobs;
-            }
-        `
+    
+    // Using a specialized LinkedIn scraper actor for better reliability
+    const actorCall = await client.actor('surayareddy/linkedin-jobs-scraper').call({
+        "search_keywords": query,
+        "location": "United States", // You can make this dynamic later
+        "max_pages": 1, // Limit for demo purposes
+        "max_jobs": 20, // Limit for demo purposes
     });
 
     const { items } = await client.dataset(actorCall.defaultDatasetId).listItems();
     
     // The items from the scraper need to be mapped to our JobSchema.
     const jobs = items.map((item: any) => ({
-        id: item.id || item.url,
-        title: item.title,
-        company: item.company,
-        location: item.location,
-        type: "Internship", // Assume all scraped jobs are internships for this flow
-        description: item.description,
-        postedAt: item.postedAt || new Date().toISOString(),
-        url: item.url,
+        id: item.job_id || item.job_url,
+        title: item.job_title,
+        company: item.company_name,
+        location: item.job_location,
+        type: "Internship", // The scraper might not specify this, so we assume for now.
+        description: item.job_description || "No description available.",
+        postedAt: item.posted_on || new Date().toISOString(),
+        url: item.job_url,
     }));
 
     return { jobs };
@@ -120,16 +79,17 @@ async function scrapeJobSites(query: string): Promise<FindInternshipsOutput> {
 const findInternshipsTool = ai.defineTool(
     {
         name: 'findInternshipsTool',
-        description: 'Search for internships on various job sites like LinkedIn, Indeed, and company career pages.',
+        description: 'Search for internships on LinkedIn.',
         inputSchema: z.object({
             query: z.string().describe("The search query, e.g., 'Software Engineering Internships'"),
         }),
         outputSchema: FindInternshipsOutputSchema
     },
     async (input) => {
-        console.log(`Using Apify scraping tool for query: ${input.query}`);
+        console.log(`Using Apify LinkedIn scraping tool for query: ${input.query}`);
         try {
-            return await scrapeJobSites(input.query);
+            // In a real app, you might call different scrapers here and merge the results.
+            return await scrapeLinkedIn(input.query);
         } catch (error) {
             console.error("Apify scraping failed:", error);
             // Fallback to mock data if the scrape fails.
