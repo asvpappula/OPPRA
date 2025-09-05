@@ -150,6 +150,25 @@ const findInternshipsTool = ai.defineTool(
 
             console.log(`Found a total of ${allJobs.length} jobs from all sources.`);
 
+            // Ensure we have some jobs, otherwise provide fallback for demonstration
+            if (allJobs.length === 0) {
+                 console.log("No jobs found from scraping, providing fallback.");
+                 return {
+                    jobs: [
+                        {
+                            id: 'fallback-swe-no-results-1',
+                            title: 'Software Engineer Intern (No Results Fallback)',
+                            company: 'Demo Company',
+                            location: 'Anytown, USA',
+                            type: 'Internship',
+                            description: 'No live jobs were found from the scrape. This is a placeholder to show the UI works.',
+                            postedAt: new Date().toISOString(),
+                            url: 'https://example.com'
+                        }
+                    ],
+                 }
+            }
+
             return { jobs: allJobs };
         } catch (error) {
             console.error("Apify scraping failed:", error);
@@ -189,7 +208,9 @@ const findInternshipsFlow = ai.defineFlow(
     outputSchema: FindInternshipsOutputSchema,
   },
   async input => {
+    // The prompt will call the findInternshipsTool
     const {output} = await prompt(input);
+    
     // The output can sometimes be null if the model decides not to call the tool.
     // We'll return an empty array in that case.
     return output || { jobs: [] };

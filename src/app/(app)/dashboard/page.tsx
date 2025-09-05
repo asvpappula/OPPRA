@@ -9,22 +9,40 @@ import type { Job } from '@/lib/mock-data';
 import JobCard from '@/components/dashboard/job-card';
 import { findInternships } from '@/ai/flows/find-internships';
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
 
 export default function DashboardPage() {
   const profileCompleteness = 80;
   const [jobs, setJobs] = useState<Job[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [internshipQuery, setInternshipQuery] = useState("Software Engineering Internships");
   const { toast } = useToast();
 
   const handleFindInternships = async () => {
+      if (!internshipQuery) {
+          toast({
+              title: "Search query is empty",
+              description: "Please enter a role to search for.",
+              variant: "destructive",
+          });
+          return;
+      }
       setIsLoading(true);
       try {
-          const result = await findInternships({ role: "Software Engineering Internships" });
+          const result = await findInternships({ role: internshipQuery });
           setJobs(result.jobs);
-          toast({
-              title: "Internships Found!",
-              description: `We found ${result.jobs.length} opportunities for you.`,
-          });
+          if (result.jobs.length > 0) {
+            toast({
+                title: "Internships Found!",
+                description: `We found ${result.jobs.length} opportunities for you.`,
+            });
+          } else {
+             toast({
+                title: "No Internships Found",
+                description: `We couldn't find any internships for "${internshipQuery}". Try a different search term.`,
+                variant: "destructive"
+            });
+          }
       } catch (error) {
           console.error("Failed to find internships:", error);
           toast({
@@ -144,11 +162,19 @@ export default function DashboardPage() {
             </div>
           ) : (
             <div className="text-center py-12">
-                <p className="text-muted-foreground mb-4">Click the button to find internships that match your profile.</p>
-                <Button onClick={handleFindInternships} disabled={isLoading}>
-                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-                    {isLoading ? "Searching..." : "Find Internships"}
-                </Button>
+                <p className="text-muted-foreground mb-4">Enter a role and click the button to find internships.</p>
+                <div className="flex max-w-sm mx-auto">
+                    <Input 
+                        type="text"
+                        placeholder="e.g. Software Engineering Internships"
+                        value={internshipQuery}
+                        onChange={(e) => setInternshipQuery(e.target.value)}
+                        className="bg-transparent glow-input rounded-r-none focus:z-10"
+                    />
+                    <Button onClick={handleFindInternships} disabled={isLoading} className="rounded-l-none">
+                        {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                    </Button>
+                </div>
                 <p className="text-sm text-muted-foreground/50 mt-4">Our AI will scan for your perfect opportunity.</p>
             </div>
           )}
