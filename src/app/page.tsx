@@ -316,7 +316,7 @@ export default function LandingPage() {
                                         <p className="text-sm text-muted-foreground">CS @ Stanford</p>
                                     </div>
                                 </div>
-                                <p className="text-sm text-muted-foreground italic">&quot;OPPRA saved me countless hours. I landed my dream internship at a FAANG company in just 2 weeks!&quot;</p>
+                                <p className="text-sm text-muted-foreground italic">"OPPRA saved me countless hours. I landed my dream internship at a FAANG company in just 2 weeks!"</p>
                             </GlassmorphicCard>
                              <GlassmorphicCard>
                                 <div className="flex items-center mb-4">
@@ -326,7 +326,7 @@ export default function LandingPage() {
                                         <p className="text-sm text-muted-foreground">Finance @ NYU</p>
                                     </div>
                                 </div>
-                                <p className="text-sm text-muted-foreground italic">&quot;The AI matching is incredibly accurate. It found roles I would have never discovered on my own.&quot;</p>
+                                <p className="text-sm text-muted-foreground italic">"The AI matching is incredibly accurate. It found roles I would have never discovered on my own."</p>
                             </GlassmorphicCard>
                             <GlassmorphicCard>
                                 <div className="flex items-center mb-4">
@@ -336,7 +336,7 @@ export default function LandingPage() {
                                         <p className="text-sm text-muted-foreground">Design @ RISD</p>
                                     </div>
                                 </div>
-                                <p className="text-sm text-muted-foreground italic">&quot;Finally, a platform that understands the hustle. The interface is beautiful and the process is seamless.&quot;</p>
+                                <p className="text-sm text-muted-foreground italic">"Finally, a platform that understands the hustle. The interface is beautiful and the process is seamless."</p>
                             </GlassmorphicCard>
                         </div>
                     </div>
@@ -377,3 +377,5 @@ export default function LandingPage() {
         </div>
     );
 }
+
+    
