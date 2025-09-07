@@ -463,7 +463,7 @@ export default function OnboardingPage() {
                                    <FormLabel>Past Experience</FormLabel>
                                    <FormDescription>Add your previous work experiences. This is optional.</FormDescription>
                                    <FormControl>
-                                       <Textarea placeholder="Add work experience here..." rows={5} />
+                                       <Textarea placeholder="Add work experience here..." rows={5} {...form.register('experience')} />
                                    </FormControl>
                                </FormItem>
                             </div>
@@ -593,3 +593,4 @@ export default function OnboardingPage() {
   );
 }
 
+    
