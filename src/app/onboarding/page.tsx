@@ -4,10 +4,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Upload, Save, Github, Linkedin, Link as LinkIcon, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Upload, Save, Github, Linkedin, Link as LinkIcon, Trash2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
@@ -83,6 +83,7 @@ const onboardingSchema = z.object({
   experience: z.array(z.object({
       title: z.string().min(1, "Title is required"),
       company: z.string().min(1, "Company is required"),
+      location: z.string().min(1, "Location is required"),
       startDate: z.string().min(1, "Start date is required"),
       endDate: z.string().optional(),
       description: z.string().optional(),
@@ -160,6 +161,11 @@ export default function OnboardingPage() {
     mode: "onChange",
   });
 
+  const { fields: experienceFields, append: appendExperience, remove: removeExperience } = useFieldArray({
+    control: form.control,
+    name: "experience",
+  });
+
   const nextStep = async () => {
     const fields = steps[currentStep].fields;
     const isValid = await form.trigger(fields as any, { shouldFocus: true });
@@ -171,7 +177,7 @@ export default function OnboardingPage() {
 
   const prevStep = () => {
     if (currentStep > 0) {
-      setCurrentStep(step => step - 1);
+      setCurrentStep(step => step + 1);
     }
   };
 
@@ -693,13 +699,99 @@ export default function OnboardingPage() {
                         )}
                         {currentStep === 4 && (
                             <div className="space-y-4">
-                               <FormItem>
-                                   <FormLabel>Past Experience</FormLabel>
-                                   <FormDescription>Add your previous work experiences. This is optional.</FormDescription>
-                                   <FormControl>
-                                       <Textarea placeholder="Add work experience here..." rows={5} {...form.register('experience')} />
-                                   </FormControl>
-                               </FormItem>
+                                <FormLabel>Past Experience</FormLabel>
+                                <FormDescription>Add your previous work experiences. This is optional.</FormDescription>
+                                <div className="space-y-4">
+                                    {experienceFields.map((field, index) => (
+                                        <Card key={field.id} className="bg-card/50 border-primary/20 p-4">
+                                            <CardContent className="space-y-4 p-0">
+                                                 <div className="flex justify-between items-center pb-2">
+                                                    <FormLabel>Experience #{index + 1}</FormLabel>
+                                                    <Button variant="ghost" size="icon" onClick={() => removeExperience(index)} type="button">
+                                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                                    </Button>
+                                                </div>
+                                                <FormField
+                                                    control={form.control}
+                                                    name={`experience.${index}.title`}
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                            <FormLabel>Job Title</FormLabel>
+                                                            <FormControl><Input placeholder="Software Engineer Intern" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                                <FormField
+                                                    control={form.control}
+                                                    name={`experience.${index}.company`}
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                            <FormLabel>Company</FormLabel>
+                                                            <FormControl><Input placeholder="Google" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                                <FormField
+                                                    control={form.control}
+                                                    name={`experience.${index}.location`}
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                            <FormLabel>Location</FormLabel>
+                                                            <FormControl><Input placeholder="Mountain View, CA" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                    <FormField
+                                                        control={form.control}
+                                                        name={`experience.${index}.startDate`}
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <FormLabel>Start Date</FormLabel>
+                                                                <FormControl><Input placeholder="MM/YYYY" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                    <FormField
+                                                        control={form.control}
+                                                        name={`experience.${index}.endDate`}
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <FormLabel>End Date</FormLabel>
+                                                                <FormControl><Input placeholder="MM/YYYY or Present" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                </div>
+                                                <FormField
+                                                    control={form.control}
+                                                    name={`experience.${index}.description`}
+                                                    render={({ field }) => (
+                                                        <FormItem>
+                                                            <FormLabel>Role Description</FormLabel>
+                                                            <FormControl><Textarea placeholder="Describe your responsibilities and achievements." {...field} className="bg-transparent glow-input" /></FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                            </CardContent>
+                                        </Card>
+                                    ))}
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className="mt-2 border-primary/30 hover:bg-primary/10 hover:text-primary"
+                                    onClick={() => appendExperience({ title: "", company: "", location: "", startDate: "", endDate: "", description: "" })}
+                                >
+                                    <Plus className="mr-2 h-4 w-4" /> Add Experience
+                                </Button>
                             </div>
                         )}
                          {currentStep === 5 && (
@@ -826,3 +918,5 @@ export default function OnboardingPage() {
     </div>
   );
 }
+
+    
