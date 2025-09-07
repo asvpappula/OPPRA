@@ -56,9 +56,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div
-      className="space-y-8"
-    >
+    <>
       <div>
         <h1 className="font-headline text-3xl font-bold tracking-tight sm:text-4xl">Your Profile</h1>
         <p className="text-muted-foreground">
@@ -177,6 +175,6 @@ export default function DashboardPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </>
   );
 }
