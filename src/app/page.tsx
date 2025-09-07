@@ -8,6 +8,7 @@ import { ArrowRight, Bot, Target, BarChart, SlidersHorizontal, Sparkles, Briefca
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Icons } from '@/components/icons';
 
 
 const GlassmorphicCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
@@ -127,7 +128,11 @@ export default function LandingPage() {
                  <div className="absolute inset-0 opacity-[0.02] bg-[url('/noise.png')]" />
             </div>
 
-            <div className="absolute top-0 right-0 z-50 p-6">
+            <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center">
+                <Link href="#" className="flex items-center gap-2" prefetch={false}>
+                    <Zap className="w-8 h-8 text-primary" />
+                    <span className="font-headline text-2xl font-bold">OPPRA</span>
+                </Link>
                 <nav className="flex gap-2 sm:gap-4">
                      <Button asChild variant="ghost" className="hover:bg-primary/10 hover:text-primary">
                         <Link href="/login">Login</Link>
@@ -136,7 +141,7 @@ export default function LandingPage() {
                         Get Started
                     </GlowingButton>
                 </nav>
-            </div>
+            </header>
 
             <main className="flex-1 flex flex-col items-center justify-center relative z-10">
 
@@ -152,10 +157,6 @@ export default function LandingPage() {
                             animate={{ opacity: 1, x: 0, y: 0, scale: [1, 1.02, 1] }}
                             transition={{ duration: 0.8, ease: [0.77, 0, 0.175, 1] }}
                          >
-                            <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
-                                <Zap className="w-12 h-12 text-primary" />
-                                <span className="font-headline text-5xl md:text-7xl font-bold">OPPRA</span>
-                            </Link>
                             The Future of Internships.
                         </motion.h1>
 
