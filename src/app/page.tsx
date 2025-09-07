@@ -8,9 +8,7 @@ import { ArrowRight, Bot, Target, BarChart, SlidersHorizontal, Sparkles, Briefca
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Icons } from '@/components/icons';
 import LogoScroller from '@/components/landing/logo-scroller';
-
 
 const GlassmorphicCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
     <motion.div
@@ -65,46 +63,70 @@ const featureList = [
 ];
 
 const GlowingButton = ({ children, asChild, href, className }: { children: React.ReactNode, asChild?: boolean, href?: string, className?: string }) => {
-    const content = (
+    const Comp = asChild && href ? Link : 'button';
+    const props = asChild && href ? { href } : {};
+    
+    return (
         <Button
             size="lg"
             className={cn(
                 "group relative overflow-hidden bg-black/30 text-white hover:bg-black/40 transition-all duration-300 font-semibold text-lg",
-                "border-2 border-cyan-400/50 hover:border-cyan-400/80",
-                "shadow-[0_0_15px_rgba(0,255,255,0.3),inset_0_0_10px_rgba(0,255,255,0.2)]",
-                "hover:shadow-[0_0_25px_rgba(0,255,255,0.5),inset_0_0_14px_rgba(0,255,255,0.3)]",
-                "text-white font-bold py-2 px-4 rounded-full",
+                "border-2 border-primary/50 hover:border-primary/80",
+                "shadow-[0_0_15px_hsl(var(--primary)/0.3),inset_0_0_10px_hsl(var(--primary)/0.2)]",
+                "hover:shadow-[0_0_25px_hsl(var(--primary)/0.5),inset_0_0_14px_hsl(var(--primary)/0.3)]",
+                "text-white font-bold py-3 px-6 rounded-full",
                 "bg-opacity-20 backdrop-blur-md",
-                "border border-cyan-400/50",
-                "hover:border-cyan-400",
-                "shadow-cyan-500/50 shadow-lg",
                 "transition-all duration-300",
                 className
             )}
+            asChild={asChild}
         >
-            <span className="relative z-10 flex items-center">
-                {children}
-            </span>
-            <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent"
-                initial={{ x: "-100%" }}
-                animate={{ x: "100%" }}
-                transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
-            />
+            <Comp {...props}>
+                <span className="relative z-10 flex items-center">
+                    {children}
+                </span>
+                <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+                    initial={{ x: "-100%" }}
+                    animate={{ x: "100%" }}
+                    transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
+                />
+            </Comp>
         </Button>
     );
-
-    return asChild && href ? <Link href={href}>{content}</Link> : content;
 };
-
 
 export default function LandingPage() {
     const isMobile = useIsMobile();
+    const headlineText = "The Future of Internships.";
+    const words = headlineText.split(" ");
+
+    const containerVariants = {
+        hidden: { opacity: 0 },
+        visible: (i = 1) => ({
+            opacity: 1,
+            transition: { staggerChildren: 0.15, delayChildren: 0.2 * i },
+        }),
+    };
+
+    const childVariants = {
+        hidden: { opacity: 0, y: 20 },
+        visible: {
+            opacity: 1,
+            y: 0,
+            transition: {
+                type: 'spring',
+                damping: 12,
+                stiffness: 100,
+            },
+        },
+    };
+
     return (
         <div className="flex flex-col min-h-dvh bg-background overflow-x-hidden text-foreground">
             {/* Animated Background */}
              <div className="fixed inset-0 z-0 overflow-hidden">
-                <div className="absolute inset-0 bg-black" />
+                <div className="absolute inset-0 bg-[#00040E]" />
                 <motion.div
                     className="absolute inset-0 bg-gradient-to-br from-gray-900 via-black to-blue-900/50"
                     animate={{
@@ -129,13 +151,13 @@ export default function LandingPage() {
                  <div className="absolute inset-0 opacity-[0.02] bg-[url('/noise.png')]" />
             </div>
 
-            <header className="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center">
+            <header className="fixed top-0 left-0 right-0 z-50 p-4 sm:p-6 flex justify-between items-center bg-transparent">
                 <Link href="#" className="flex items-center gap-2" prefetch={false}>
-                    <Zap className="w-8 h-8 text-primary" />
-                    <span className="font-headline text-2xl font-bold">OPPRA</span>
+                    <Zap className="w-7 h-7 text-primary" />
+                    <span className="font-headline text-xl font-bold">OPPRA</span>
                 </Link>
-                <nav className="flex gap-2 sm:gap-4">
-                     <Button asChild variant="ghost" className="hover:bg-primary/10 hover:text-primary">
+                <nav className="flex gap-2 sm:gap-4 items-center">
+                     <Button asChild variant="ghost" className="hover:bg-primary/10 hover:text-primary transition-colors">
                         <Link href="/login">Login</Link>
                     </Button>
                     <GlowingButton asChild href="/signup">
@@ -150,22 +172,23 @@ export default function LandingPage() {
                 <section className="relative w-full py-24 md:py-40 lg:py-48 text-center overflow-hidden">
                     <div className="container relative z-10 px-4 md:px-6">
                          <motion.h1
-                            className="font-headline text-5xl md:text-7xl font-bold tracking-tighter"
-                             style={{
-                                color: 'white',
-                             }}
-                            initial={{ opacity: 0, x: isMobile ? 0 : -100, y: isMobile ? 50 : 0 }}
-                            animate={{ opacity: 1, x: 0, y: 0, scale: [1, 1.02, 1] }}
-                            transition={{ duration: 0.8, ease: [0.77, 0, 0.175, 1] }}
+                            className="font-headline text-5xl md:text-7xl font-bold tracking-tighter text-white"
+                            variants={containerVariants}
+                            initial="hidden"
+                            animate="visible"
                          >
-                            The Future of Internships.
+                            {words.map((word, index) => (
+                                <motion.span key={index} variants={childVariants} className="inline-block mr-4 text-glow">
+                                    {word}
+                                </motion.span>
+                            ))}
                         </motion.h1>
 
                         <motion.p
                             className="max-w-[700px] mx-auto mt-6 text-muted-foreground md:text-xl"
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: 0.3 }}
+                            transition={{ duration: 0.5, delay: 0.8 }}
                         >
                             AI that applies while you grow.
                         </motion.p>
@@ -174,7 +197,7 @@ export default function LandingPage() {
                             className="mt-10"
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: 0.5 }}
+                            transition={{ duration: 0.5, delay: 1 }}
                         >
                             <GlowingButton asChild href="/signup">
                                 Get Started <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -185,7 +208,7 @@ export default function LandingPage() {
                 
                 <LogoScroller />
 
-                <div className="py-16" />
+                <div className="py-12 md:py-16" />
 
                 {/* Vision Section */}
                 <section className="w-full py-20 md:py-32">
@@ -213,13 +236,13 @@ export default function LandingPage() {
                     </div>
                 </section>
 
-                <div className="py-16" />
+                <div className="py-12 md:py-16" />
 
                 {/* Features Section */}
                 <section className="relative w-full py-20 md:py-32">
                      <div className="absolute inset-0 z-0">
                         <motion.div 
-                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-6xl h-[500px] bg-cyan-400/10 rounded-full blur-3xl"
+                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-6xl h-[500px] bg-primary/10 rounded-full blur-3xl"
                             initial={{ opacity: 0, scale: 0.8 }}
                             whileInView={{ opacity: isMobile ? 0.2 : 0.3, scale: 1 }}
                             transition={{ duration: 1.5, ease: 'easeOut' }}
@@ -237,7 +260,7 @@ export default function LandingPage() {
                         <div className="relative flex items-center justify-center min-h-[500px]">
                             {/* Central Core */}
                             <motion.div 
-                                className="relative z-10 flex flex-col items-center justify-center w-56 h-56 p-4 bg-black/30 border border-cyan-400/30 rounded-full shadow-[0_0_30px_rgba(0,255,255,0.2)]"
+                                className="relative z-10 flex flex-col items-center justify-center w-56 h-56 p-4 bg-black/30 border border-primary/30 rounded-full shadow-[0_0_30px_hsl(var(--primary)/0.2)]"
                                 initial={{ opacity: 0, scale: 0.5 }}
                                 whileInView={{ opacity: 1, scale: 1 }}
                                 transition={{ duration: 0.8, ease: 'easeOut' }}
@@ -249,7 +272,7 @@ export default function LandingPage() {
                             {/* Orbiting Features */}
                             {featureList.map((feature, index) => {
                                 const angle = (index / featureList.length) * 2 * Math.PI;
-                                const radius = 250;
+                                const radius = isMobile ? 180 : 250;
                                 const x = Math.cos(angle) * radius;
                                 const y = Math.sin(angle) * radius;
                                 const Icon = feature.icon;
@@ -270,12 +293,12 @@ export default function LandingPage() {
                                     >
                                         <div className="relative flex flex-col items-center text-center">
                                             <motion.div 
-                                                className="flex items-center justify-center w-20 h-20 bg-black/50 border border-cyan-400/30 rounded-full cursor-pointer shadow-[0_0_15px_rgba(0,255,255,0.15)] transition-all duration-300 group-hover:shadow-[0_0_25px_rgba(0,255,255,0.3)] group-hover:border-cyan-400/70"
+                                                className="flex items-center justify-center w-20 h-20 bg-black/50 border border-primary/30 rounded-full cursor-pointer shadow-[0_0_15px_hsl(var(--primary)/0.15)] transition-all duration-300 group-hover:shadow-[0_0_25px_hsl(var(--primary)/0.3)] group-hover:border-primary/70"
                                                 whileHover={{ scale: 1.1, y: -5 }}
                                             >
-                                                <Icon className="w-8 h-8 text-cyan-400 transition-colors duration-300 group-hover:text-white" />
+                                                <Icon className="w-8 h-8 text-primary transition-colors duration-300 group-hover:text-white" />
                                             </motion.div>
-                                            <div className="absolute top-24 w-40 p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/50 backdrop-blur-sm border border-white/10 rounded-lg">
+                                            <div className="absolute top-24 w-40 p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/50 backdrop-blur-sm border border-white/10 rounded-lg z-20">
                                                 <h4 className="font-bold text-white font-headline">{feature.title}</h4>
                                                 <p className="text-xs text-muted-foreground">{feature.description}</p>
                                             </div>
@@ -287,7 +310,7 @@ export default function LandingPage() {
                     </div>
                 </section>
 
-                <div className="py-16" />
+                <div className="py-12 md:py-16" />
 
 
                 {/* Showcase Section */}
@@ -301,14 +324,14 @@ export default function LandingPage() {
                             viewport={{ once: true, amount: 0.3 }}
                         >
                             <div className="absolute -inset-8 rounded-full bg-primary/10 opacity-50 blur-3xl"></div>
-                            <GlassmorphicCard className="p-2">
-                                <Image src="https://picsum.photos/1200/675" data-ai-hint="dashboard job application" alt="OPPRA Dashboard" width={1200} height={675} className="rounded-lg shadow-2xl shadow-primary/20" />
+                            <GlassmorphicCard className="p-2 group">
+                                <Image src="https://picsum.photos/1200/675" data-ai-hint="dashboard job application" alt="OPPRA Dashboard" width={1200} height={675} className="rounded-lg shadow-2xl shadow-primary/20 transition-transform duration-500 group-hover:scale-105" />
                             </GlassmorphicCard>
-                             <GlassmorphicCard className="absolute -bottom-8 -left-8 w-48 p-4">
+                             <GlassmorphicCard className="absolute -bottom-8 -left-8 w-48 p-4 transition-all duration-300 hover:shadow-primary/20 hover:-translate-y-1">
                                 <p className="text-sm text-muted-foreground">Applications Sent</p>
                                 <p className="text-3xl font-bold font-headline text-primary">1,204</p>
                             </GlassmorphicCard>
-                             <GlassmorphicCard className="absolute -top-8 -right-8 w-48 p-4 text-right">
+                             <GlassmorphicCard className="absolute -top-8 -right-8 w-48 p-4 text-right transition-all duration-300 hover:shadow-primary/20 hover:-translate-y-1">
                                 <p className="text-sm text-muted-foreground">Hours Saved</p>
                                 <p className="text-3xl font-bold font-headline text-primary">96</p>
                             </GlassmorphicCard>
@@ -321,7 +344,7 @@ export default function LandingPage() {
                     <div className="container px-4 md:px-6">
                         <h2 className="font-headline text-center text-4xl font-bold tracking-tighter sm:text-5xl mb-12">Loved by Students</h2>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                             <GlassmorphicCard>
+                             <GlassmorphicCard className="transition-transform duration-300 hover:-translate-y-2">
                                 <div className="flex items-center mb-4">
                                     <Image src="https://picsum.photos/100/100" data-ai-hint="student avatar" width={48} height={48} alt="Student Avatar" className="rounded-full mr-4 border-2 border-primary/50" />
                                     <div>
@@ -331,7 +354,7 @@ export default function LandingPage() {
                                 </div>
                                 <p className="text-sm text-muted-foreground italic">"OPPRA saved me countless hours. I landed my dream internship at a FAANG company in just 2 weeks!"</p>
                             </GlassmorphicCard>
-                             <GlassmorphicCard>
+                             <GlassmorphicCard className="transition-transform duration-300 hover:-translate-y-2">
                                 <div className="flex items-center mb-4">
                                     <Image src="https://picsum.photos/100/100?random=1" data-ai-hint="student avatar" width={48} height={48} alt="Student Avatar" className="rounded-full mr-4 border-2 border-primary/50" />
                                     <div>
@@ -341,7 +364,7 @@ export default function LandingPage() {
                                 </div>
                                 <p className="text-sm text-muted-foreground italic">"The AI matching is incredibly accurate. It found roles I would have never discovered on my own."</p>
                             </GlassmorphicCard>
-                            <GlassmorphicCard>
+                            <GlassmorphicCard className="transition-transform duration-300 hover:-translate-y-2">
                                 <div className="flex items-center mb-4">
                                     <Image src="https://picsum.photos/100/100?random=2" data-ai-hint="student avatar" width={48} height={48} alt="Student Avatar" className="rounded-full mr-4 border-2 border-primary/50" />
                                     <div>
@@ -349,7 +372,8 @@ export default function LandingPage() {
                                         <p className="text-sm text-muted-foreground">Design @ RISD</p>
                                     </div>
                                 </div>
-                                <p className="text-sm text-muted-foreground italic">"Finally, a platform that understands the hustle. The interface is beautiful and the process is seamless."</p>                            </GlassmorphicCard>
+                                <p className="text-sm text-muted-foreground italic">"Finally, a platform that understands the hustle. The interface is beautiful and the process is seamless."</p>
+                             </GlassmorphicCard>
                         </div>
                     </div>
                 </section>
@@ -358,7 +382,7 @@ export default function LandingPage() {
                 <section className="relative w-full py-20 md:py-32">
                      <div className="absolute inset-0 z-0">
                         <motion.div 
-                            className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[300px] bg-cyan-400/10 rounded-full blur-3xl"
+                            className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[300px] bg-primary/10 rounded-full blur-3xl"
                             initial={{ opacity: 0, y: 50 }}
                             whileInView={{ opacity: isMobile ? 0.3 : 0.4, y: 0 }}
                             transition={{ duration: 1.5, ease: 'easeOut' }}
@@ -367,12 +391,22 @@ export default function LandingPage() {
                     </div>
                      <div className="container px-4 md:px-6 relative z-10">
                         <div className="flex flex-col items-center space-y-6 text-center">
-                            <h2 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">Step Into the Future of Internships.</h2>
+                            <h2 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl relative">
+                                Step Into the Future of Internships.
+                                <motion.div 
+                                    className="absolute bottom-0 left-0 w-full h-1 bg-primary"
+                                    initial={{ width: 0 }}
+                                    whileInView={{ width: '100%' }}
+                                    transition={{ duration: 0.8, ease: 'easeOut' }}
+                                    viewport={{ once: true, amount: 0.5 }}
+                                />
+                            </h2>
                              <motion.div
                                 className="mt-8"
                                 initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
+                                whileInView={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.5, delay: 0.2 }}
+                                viewport={{ once: true }}
                             >
                                 <GlowingButton asChild href="/signup">
                                     Start Using Now <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
