@@ -185,8 +185,7 @@ export default function LandingPage() {
                 
                 <LogoScroller />
 
-                {/* Section Break */}
-                <div className="w-full h-32 bg-gradient-to-t from-background via-background/50 to-transparent" />
+                <div className="py-16" />
 
                 {/* Vision Section */}
                 <section className="w-full py-20 md:py-32">
@@ -214,8 +213,7 @@ export default function LandingPage() {
                     </div>
                 </section>
 
-                {/* Section Break */}
-                <div className="w-full h-32 bg-gradient-to-b from-background via-background/50 to-transparent" />
+                <div className="py-16" />
 
                 {/* Features Section */}
                 <section className="relative w-full py-20 md:py-32">
@@ -289,8 +287,7 @@ export default function LandingPage() {
                     </div>
                 </section>
 
-                {/* Section Break */}
-                <div className="w-full h-32 bg-gradient-to-t from-background via-background/50 to-transparent" />
+                <div className="py-16" />
 
 
                 {/* Showcase Section */}
