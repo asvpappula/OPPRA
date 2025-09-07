@@ -142,21 +142,6 @@ export default function LandingPage() {
 
                 {/* Hero Section */}
                 <section className="relative w-full py-24 md:py-40 lg:py-48 text-center overflow-hidden">
-                    <div className="absolute inset-0 z-0">
-                        <motion.div 
-                            className="absolute -top-1/4 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[400px] bg-cyan-400/20 rounded-full blur-3xl"
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            animate={{ opacity: isMobile ? 0.3 : 0.5, scale: 1 }}
-                            transition={{ duration: 1.5, ease: 'easeOut' }}
-                        />
-                         <motion.div
-                            className="absolute -bottom-1/4 right-0 w-full max-w-2xl h-[300px] bg-purple-400/10 rounded-full blur-3xl"
-                            initial={{ opacity: 0, scale: 0.8 }}
-                             animate={{ opacity: isMobile ? 0.2 : 0.4, scale: 1 }}
-                            transition={{ duration: 1.5, ease: 'easeOut', delay: 0.5 }}
-                        />
-                    </div>
-
                     <div className="container relative z-10 px-4 md:px-6">
                          <motion.h1
                             className="font-headline text-5xl md:text-7xl font-bold tracking-tighter"
