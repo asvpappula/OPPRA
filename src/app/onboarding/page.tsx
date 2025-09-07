@@ -73,16 +73,16 @@ const onboardingSchema = z.object({
   portfolio: z.string().url().optional().or(z.literal('')),
   resume: z.any()
     .optional()
-    .refine((files) => !files || files?.length === 0 || files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+    .refine((file) => !file || file?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
     .refine(
-      (files) => !files || files?.length === 0 || ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
+      (file) => !file || ACCEPTED_FILE_TYPES.includes(file?.type),
       "Only .pdf files are accepted."
     ),
    coverLetter: z.any()
     .optional()
-    .refine((files) => !files || files?.length === 0 || files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+    .refine((file) => !file || file?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
     .refine(
-      (files) => !files || files?.length === 0 || ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
+      (file) => !file || ACCEPTED_FILE_TYPES.includes(file?.type),
       "Only .pdf files are accepted."
     ),
 
@@ -232,7 +232,7 @@ export default function OnboardingPage() {
 
   async function processForm(data: OnboardingFormValues) {
     try {
-        saveUserProfile(data);
+        await saveUserProfile(data);
         toast({
             title: "Profile Saved!",
             description: "Your information has been successfully saved.",
@@ -267,7 +267,7 @@ export default function OnboardingPage() {
                              if (steps[index].fields.includes(key as any)) {
                                 let displayValue: any = value;
                                 if (key === 'resume' || key === 'coverLetter') {
-                                    displayValue = value?.[0]?.name || 'Not uploaded';
+                                    displayValue = value?.name || 'Not uploaded';
                                 } else if (typeof value === 'object' && value !== null) {
                                     if(key === 'address') displayValue = `${value.street}, ${value.city}, ${value.state} ${value.zip}`;
                                     else if (key === 'updates') displayValue = `Email: ${value.email ? 'Yes' : 'No'}, SMS: ${value.sms ? 'Yes' : 'No'}`;
@@ -806,7 +806,7 @@ export default function OnboardingPage() {
                                     <FormField
                                         control={form.control}
                                         name="resume"
-                                        render={({ field }) => (
+                                        render={({ field: { onChange, ...fieldProps } }) => (
                                             <FormItem className="w-full">
                                                 <FormLabel>Upload Resume</FormLabel>
                                                 <FormControl>
@@ -817,12 +817,12 @@ export default function OnboardingPage() {
                                                               <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
                                                               <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
                                                           </div>
-                                                          <Input id="resume-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => field.onChange(e.target.files)} />
+                                                          <Input id="resume-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => onChange(e.target.files?.[0])} {...fieldProps} />
                                                       </label>
                                                   </div>
                                                 </FormControl>
                                                 <FormMessage />
-                                                {field.value?.[0] && <p className="text-sm text-muted-foreground pt-2">File: {field.value?.[0].name}</p>}
+                                                {form.watch('resume.name') && <p className="text-sm text-muted-foreground pt-2">File: {form.watch('resume.name')}</p>}
                                             </FormItem>
                                         )}
                                     />
@@ -831,7 +831,7 @@ export default function OnboardingPage() {
                                      <FormField
                                         control={form.control}
                                         name="coverLetter"
-                                        render={({ field }) => (
+                                        render={({ field: { onChange, ...fieldProps } }) => (
                                             <FormItem className="w-full">
                                                 <FormLabel>Upload Sample Cover Letter</FormLabel>
                                                 <FormControl>
@@ -842,12 +842,12 @@ export default function OnboardingPage() {
                                                               <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
                                                               <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
                                                           </div>
-                                                          <Input id="cover-letter-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => field.onChange(e.target.files)} />
+                                                          <Input id="cover-letter-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => onChange(e.target.files?.[0])} {...fieldProps}/>
                                                       </label>
                                                   </div>
                                                 </FormControl>
                                                 <FormMessage />
-                                                {field.value?.[0] && <p className="text-sm text-muted-foreground pt-2">File: {field.value?.[0].name}</p>}
+                                                {form.watch('coverLetter.name') && <p className="text-sm text-muted-foreground pt-2">File: {form.watch('coverLetter.name')}</p>}
                                             </FormItem>
                                         )}
                                     />

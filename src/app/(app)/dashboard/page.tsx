@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, Edit, Search, Loader2 } from 'lucide-react';
+import { FileText, Edit, Search, Loader2, View } from 'lucide-react';
 import type { Job } from '@/lib/mock-data';
 import JobCard from '@/components/dashboard/job-card';
 import { findInternships } from '@/ai/flows/find-internships';
@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { getUserProfile } from '@/lib/user-profile';
 import type { OnboardingFormValues } from '@/app/onboarding/page';
+import { useFileViewer } from '@/hooks/use-file-viewer';
 
 export default function DashboardPage() {
   const [profile, setProfile] = useState<OnboardingFormValues | null>(null);
@@ -19,12 +20,12 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [internshipQuery, setInternshipQuery] = useState("");
   const { toast } = useToast();
+  const { viewFile } = useFileViewer();
 
   useEffect(() => {
     const userProfile = getUserProfile();
     setProfile(userProfile);
     if (userProfile?.roleInterests && userProfile.roleInterests.length > 0) {
-      // Use the first role interest as the default search query
       const roleOptions = [
           { value: 'swe', label: 'Software Engineering Intern' },
           { value: 'ai-ml', label: 'AI/ML Intern' },
@@ -144,10 +145,16 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground text-sm mb-4 truncate">{resumeFileName}</p>
-                        <Button variant="outline" size="sm" className="border-primary/30 hover:bg-primary/10 hover:text-primary">
-                            <Edit className="mr-2 h-4 w-4" />
-                            Update
-                        </Button>
+                        <div className='flex gap-2'>
+                            <Button variant="outline" size="sm" className="border-primary/30 hover:bg-primary/10 hover:text-primary" onClick={() => viewFile(profile?.resume?.content, profile?.resume?.type)}>
+                                <View className="mr-2 h-4 w-4" />
+                                View
+                            </Button>
+                            <Button variant="outline" size="sm" className="border-primary/30 hover:bg-primary/10 hover:text-primary">
+                                <Edit className="mr-2 h-4 w-4" />
+                                Update
+                            </Button>
+                        </div>
                     </CardContent>
                 </Card>
             </motion.div>
@@ -159,10 +166,16 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground text-sm mb-4 truncate">{coverLetterFileName}</p>
-                         <Button variant="outline" size="sm" className="border-primary/30 hover:bg-primary/10 hover:text-primary">
-                            <Edit className="mr-2 h-4 w-4" />
-                            Update
-                        </Button>
+                         <div className='flex gap-2'>
+                            <Button variant="outline" size="sm" className="border-primary/30 hover:bg-primary/10 hover:text-primary" onClick={() => viewFile(profile?.coverLetter?.content, profile?.coverLetter?.type)}>
+                                <View className="mr-2 h-4 w-4" />
+                                View
+                            </Button>
+                            <Button variant="outline" size="sm" className="border-primary/30 hover:bg-primary/10 hover:text-primary">
+                                <Edit className="mr-2 h-4 w-4" />
+                                Update
+                            </Button>
+                        </div>
                     </CardContent>
                 </Card>
             </motion.div>

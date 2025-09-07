@@ -12,13 +12,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
-import { Loader2, Upload, Save, Github, Linkedin, Link as LinkIcon, Trash2, Plus, Edit, X } from "lucide-react";
+import { Loader2, Upload, Save, Github, Linkedin, Link as LinkIcon, Trash2, Plus, Edit, X, View } from "lucide-react";
 import { getUserProfile, saveUserProfile } from "@/lib/user-profile";
 import { OnboardingFormValues } from "@/app/onboarding/page";
 import { Combobox } from '@/components/ui/combobox';
 import { universities, degrees, majors, classStandings } from '@/lib/education-data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { MultiSelect } from '@/components/ui/multi-select';
+import { useFileViewer } from "@/hooks/use-file-viewer";
 
 const profileSchema = z.object({
   legalFirstName: z.string().min(1, 'First name is required'),
@@ -112,6 +113,7 @@ export default function ProfileForm() {
   const [isSaving, setIsSaving] = useState(false);
   const [profileData, setProfileData] = useState<OnboardingFormValues | null>(null);
   const { toast } = useToast();
+  const { viewFile } = useFileViewer();
 
   const form = useForm<OnboardingFormValues>({
     resolver: zodResolver(profileSchema),
@@ -123,7 +125,6 @@ export default function ProfileForm() {
     const data = getUserProfile();
     setProfileData(data);
     if (data) {
-        // Since resume/coverLetter might be FileLists, we don't reset them here
         const { resume, coverLetter, ...restOfData } = data;
         form.reset(restOfData);
     }
@@ -142,7 +143,7 @@ export default function ProfileForm() {
             ...currentProfile,
             ...data,
         };
-        saveUserProfile(updatedProfile);
+        await saveUserProfile(updatedProfile);
         setProfileData(updatedProfile);
         setIsEditing(false);
         toast({
@@ -180,10 +181,7 @@ export default function ProfileForm() {
                              if (section.fields.includes(key as any)) {
                                 let displayValue: any = value;
                                 if (key === 'resume' || key === 'coverLetter') {
-                                    // Handle both FileList from form state and plain object from storage
-                                    if (value instanceof FileList) {
-                                        displayValue = value.length > 0 ? value[0].name : 'Not uploaded';
-                                    } else if (typeof value === 'object' && value !== null && value.name) {
+                                    if (value?.name) {
                                         displayValue = value.name;
                                     } else {
                                         displayValue = 'Not uploaded';
@@ -193,6 +191,7 @@ export default function ProfileForm() {
                                     else if (key === 'updates') displayValue = `Email: ${value.email ? 'Yes' : 'No'}, SMS: ${value.sms ? 'Yes' : 'No'}`;
                                     else if (Array.isArray(value)) {
                                         if (key === 'experience') {
+                                            if (!value || value.length === 0) return null;
                                             return value.map((exp, i) => (
                                                 <div key={i} className="py-2">
                                                     <p className="font-semibold text-foreground/90">{exp.title} at {exp.company}</p>
