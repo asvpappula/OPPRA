@@ -20,7 +20,7 @@ import { universities, degrees, majors } from '@/lib/education-data';
 
 const steps = [
   { id: '01', name: 'Basics', fields: ['firstName', 'lastName', 'email', 'phone', 'preferredName'] },
-  { id: '02', name: 'Education', fields: ['school', 'degree', 'major', 'minor', 'gradDate', 'gpa'] },
+  { id: '02', name: 'Education', fields: ['school', 'otherSchool', 'degree', 'major', 'gradDate', 'gpa'] },
   { id: '03', name: 'Preferences', fields: ['roleInterests', 'employmentType', 'workAuthorization'] },
   { id: '04', name: 'Skills', fields: ['skills', 'github', 'linkedin', 'portfolio'] },
   { id: '05', name: 'Experience', fields: ['experience'] },
@@ -37,6 +37,7 @@ const onboardingSchema = z.object({
   
   // Education
   school: z.string().min(1, 'School is required'),
+  otherSchool: z.string().optional(),
   degree: z.string().min(1, 'Degree is required'),
   major: z.string().min(1, 'Major is required'),
   minor: z.string().optional(),
@@ -44,6 +45,14 @@ const onboardingSchema = z.object({
   gpa: z.string().optional(),
 
   // Will add more schemas for other steps later
+}).refine(data => {
+    if (data.school === 'other') {
+        return !!data.otherSchool && data.otherSchool.length > 0;
+    }
+    return true;
+}, {
+    message: 'Please specify your school name',
+    path: ['otherSchool'],
 });
 
 export type OnboardingFormValues = z.infer<typeof onboardingSchema>;
@@ -62,6 +71,7 @@ export default function OnboardingPage() {
       phone: '',
       preferredName: '',
       school: '',
+      otherSchool: '',
       degree: '',
       major: '',
       minor: '',
@@ -102,7 +112,8 @@ export default function OnboardingPage() {
         });
     }
   }
-
+  
+  const schoolValue = form.watch('school');
   const progress = ((currentStep + 1) / steps.length) * 100;
 
   return (
@@ -198,8 +209,8 @@ export default function OnboardingPage() {
                             </div>
                         )}
                         {currentStep === 1 && (
-                            <div className="space-y-4">
-                                 <FormField
+                             <div className="space-y-4">
+                                <FormField
                                     control={form.control}
                                     name="school"
                                     render={({ field }) => (
@@ -217,6 +228,81 @@ export default function OnboardingPage() {
                                         </FormItem>
                                     )}
                                 />
+                                {schoolValue === 'other' && (
+                                    <FormField
+                                        control={form.control}
+                                        name="otherSchool"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>School Name</FormLabel>
+                                                <FormControl><Input placeholder="Your School Name" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                )}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <FormField
+                                        control={form.control}
+                                        name="degree"
+                                        render={({ field }) => (
+                                            <FormItem className="flex flex-col">
+                                                <FormLabel>Degree</FormLabel>
+                                                <Combobox 
+                                                    options={degrees}
+                                                    value={field.value}
+                                                    onChange={field.onChange}
+                                                    placeholder="Select your degree..."
+                                                    searchPlaceholder="Search degrees..."
+                                                    emptyPlaceholder="Degree not found."
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="major"
+                                        render={({ field }) => (
+                                            <FormItem className="flex flex-col">
+                                                <FormLabel>Major</FormLabel>
+                                                <Combobox 
+                                                    options={majors}
+                                                    value={field.value}
+                                                    onChange={field.onChange}
+                                                    placeholder="Select your major..."
+                                                    searchPlaceholder="Search majors..."
+                                                    emptyPlaceholder="Major not found."
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
+                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <FormField
+                                        control={form.control}
+                                        name="gradDate"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Graduation Date</FormLabel>
+                                                <FormControl><Input placeholder="MM/YYYY" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="gpa"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>GPA (Optional)</FormLabel>
+                                                <FormControl><Input placeholder="e.g. 3.8" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                 </div>
                             </div>
                         )}
                         {/* Placeholder for other steps */}
