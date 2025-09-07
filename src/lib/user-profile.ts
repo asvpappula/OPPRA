@@ -8,6 +8,8 @@ function fileListToObject(fileList: FileList | undefined | null): any {
         return null;
     }
     const file = fileList[0];
+    // This is not a real File, just a plain object with file properties
+    // that can be serialized.
     return {
         name: file.name,
         size: file.size,
@@ -16,18 +18,21 @@ function fileListToObject(fileList: FileList | undefined | null): any {
     };
 }
 
-function objectToFileList(fileObject: any): FileList | null {
-    if (!fileObject) {
+function objectToFile(fileObject: any): File | null {
+     if (!fileObject) {
         return null;
     }
-    const dataTransfer = new DataTransfer();
-    // Note: This creates a file-like object, but not a real File.
-    // This is a limitation of dealing with File objects and serialization.
-    // For the purpose of displaying info, this is sufficient.
-    const file = new File([], fileObject.name, { type: fileObject.type, lastModified: fileObject.lastModified });
-    dataTransfer.items.add(file);
-    return dataTransfer.files;
+    // This is not a real File, but a mock that has the 'name' property
+    // which is what we need to display it in the UI.
+    // We cannot fully reconstruct a File object from JSON.
+    return {
+        name: fileObject.name,
+        size: fileObject.size,
+        type: fileObject.type,
+        lastModified: fileObject.lastModified,
+    } as File;
 }
+
 
 export function saveUserProfile(profile: OnboardingFormValues): void {
     if (typeof window !== 'undefined') {
@@ -35,7 +40,7 @@ export function saveUserProfile(profile: OnboardingFormValues): void {
             const profileWithTimestamp = {
                 ...profile,
                 lastUpdatedAt: new Date().toISOString(),
-                // Convert FileLists to serializable objects
+                // Convert FileLists to serializable objects before saving
                 resume: fileListToObject(profile.resume),
                 coverLetter: fileListToObject(profile.coverLetter),
             };
@@ -53,12 +58,12 @@ export function getUserProfile(): OnboardingFormValues | null {
             const profileJson = localStorage.getItem(USER_PROFILE_KEY);
             if (profileJson) {
                 const parsedProfile = JSON.parse(profileJson) as any;
-                // Convert serialized file objects back to something resembling a FileList
+                // Convert serialized file objects back to something that looks like a File
                 return {
                     ...parsedProfile,
-                    resume: objectToFileList(parsedProfile.resume),
-                    coverLetter: objectToFileList(parsedProfile.coverLetter),
-                }
+                    resume: objectToFile(parsedProfile.resume),
+                    coverLetter: objectToFile(parsedProfile.coverLetter),
+                } as OnboardingFormValues;
             }
             return null;
         } catch (error) {

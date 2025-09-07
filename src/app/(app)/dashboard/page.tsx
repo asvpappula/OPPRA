@@ -1,6 +1,6 @@
 
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,13 +10,33 @@ import JobCard from '@/components/dashboard/job-card';
 import { findInternships } from '@/ai/flows/find-internships';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
+import { getUserProfile } from '@/lib/user-profile';
+import type { OnboardingFormValues } from '@/app/onboarding/page';
 
 export default function DashboardPage() {
-  const profileCompleteness = 80;
+  const [profile, setProfile] = useState<OnboardingFormValues | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [internshipQuery, setInternshipQuery] = useState("Software Engineering Internships");
+  const [internshipQuery, setInternshipQuery] = useState("");
   const { toast } = useToast();
+
+  useEffect(() => {
+    const userProfile = getUserProfile();
+    setProfile(userProfile);
+    if (userProfile?.roleInterests && userProfile.roleInterests.length > 0) {
+      // Use the first role interest as the default search query
+      const roleOptions = [
+          { value: 'swe', label: 'Software Engineering Intern' },
+          { value: 'ai-ml', label: 'AI/ML Intern' },
+          { value: 'data', label: 'Data Analyst Intern' },
+          { value: 'design', label: 'Design/UX Intern' },
+          { value: 'pm', label: 'Product Manager Intern' },
+          { value: 'quant', label: 'Quantitative Trading Intern' },
+      ];
+      const firstRole = roleOptions.find(o => o.value === userProfile.roleInterests[0]);
+      setInternshipQuery(firstRole?.label || userProfile.roleInterests[0]);
+    }
+  }, []);
 
   const handleFindInternships = async () => {
       if (!internshipQuery) {
@@ -54,6 +74,11 @@ export default function DashboardPage() {
           setIsLoading(false);
       }
   };
+
+  const profileCompleteness = profile ? 80 : 0; // Example calculation
+  const resumeFileName = profile?.resume?.name || 'Not uploaded';
+  const coverLetterFileName = profile?.coverLetter?.name || 'Not uploaded';
+
 
   return (
     <div className="space-y-8">
@@ -118,7 +143,7 @@ export default function DashboardPage() {
                         <FileText className="h-5 w-5 text-primary" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-muted-foreground text-sm mb-4">resume_jane_doe.pdf</p>
+                        <p className="text-muted-foreground text-sm mb-4 truncate">{resumeFileName}</p>
                         <Button variant="outline" size="sm" className="border-primary/30 hover:bg-primary/10 hover:text-primary">
                             <Edit className="mr-2 h-4 w-4" />
                             Update
@@ -133,7 +158,7 @@ export default function DashboardPage() {
                         <FileText className="h-5 w-5 text-primary" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-muted-foreground text-sm mb-4">generic_cover_letter.pdf</p>
+                        <p className="text-muted-foreground text-sm mb-4 truncate">{coverLetterFileName}</p>
                          <Button variant="outline" size="sm" className="border-primary/30 hover:bg-primary/10 hover:text-primary">
                             <Edit className="mr-2 h-4 w-4" />
                             Update
