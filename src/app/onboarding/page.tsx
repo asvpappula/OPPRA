@@ -71,17 +71,19 @@ const onboardingSchema = z.object({
   linkedin: z.string().url().optional().or(z.literal('')),
   portfolio: z.string().url().optional().or(z.literal('')),
   resume: z.any()
+    .optional()
     .refine((files) => !files || files?.length === 0 || files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
     .refine(
       (files) => !files || files?.length === 0 || ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
       "Only .pdf files are accepted."
-    ).optional(),
+    ),
    coverLetter: z.any()
+    .optional()
     .refine((files) => !files || files?.length === 0 || files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
     .refine(
       (files) => !files || files?.length === 0 || ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
       "Only .pdf files are accepted."
-    ).optional(),
+    ),
 
   experience: z.array(z.object({
       title: z.string().min(1, "Title is required"),
@@ -94,7 +96,16 @@ const onboardingSchema = z.object({
     if(!items) return true;
     return items.every(item => {
         if(item.startDate && item.endDate && item.endDate !== 'Present') {
-            return new Date(item.startDate) <= new Date(item.endDate);
+            try {
+                // Ensure dates are valid before comparing
+                const start = new Date(item.startDate);
+                const end = new Date(item.endDate);
+                if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+                    return start <= end;
+                }
+            } catch (e) {
+                return true; // Let other validators handle format errors
+            }
         }
         return true;
     })
@@ -244,15 +255,28 @@ export default function OnboardingPage() {
                         {Object.entries(data).map(([key, value]) => {
                              if (steps[index].fields.includes(key as any)) {
                                 let displayValue: any = value;
-                                if (typeof value === 'object' && value !== null) {
+                                if (key === 'resume' || key === 'coverLetter') {
+                                    displayValue = value?.[0]?.name || 'Not uploaded';
+                                } else if (typeof value === 'object' && value !== null) {
                                     if(key === 'address') displayValue = `${value.street}, ${value.city}, ${value.state} ${value.zip}`;
                                     else if (key === 'updates') displayValue = `Email: ${value.email ? 'Yes' : 'No'}, SMS: ${value.sms ? 'Yes' : 'No'}`;
-                                    else if (Array.isArray(value)) displayValue = value.map(v => typeof v === 'object' ? v.title : v).join(', ');
+                                    else if (Array.isArray(value)) {
+                                        if (key === 'experience') {
+                                            return value.map((exp, i) => (
+                                                <div key={i} className="py-2">
+                                                    <p className="font-semibold text-foreground/90">{exp.title} at {exp.company}</p>
+                                                    <p>{exp.location} | {exp.startDate} - {exp.endDate || 'Present'}</p>
+                                                    <p className="text-xs pt-1">{exp.description}</p>
+                                                </div>
+                                            ));
+                                        }
+                                        displayValue = value.join(', ');
+                                    }
                                 } else if (typeof value === 'boolean') {
                                     displayValue = value ? 'Yes' : 'No';
                                 }
-                                if (displayValue) {
-                                     return <div key={key} className="flex justify-between"><strong className="capitalize text-foreground/80">{key.replace(/([A-Z])/g, ' $1')}:</strong> <span>{displayValue}</span></div>;
+                                if (displayValue && key !== 'experience') {
+                                     return <div key={key} className="flex justify-between"><strong className="capitalize text-foreground/80">{key.replace(/([A-Z])/g, ' $1')}:</strong> <span>{String(displayValue)}</span></div>;
                                 }
                              }
                              return null;

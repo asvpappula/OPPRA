@@ -43,18 +43,22 @@ export function MultiSelect({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Enter" && inputValue) {
-        const newSelected = [...selected, inputValue];
-        onChange(newSelected);
-        setInputValue("");
-        e.preventDefault();
-    }
-    if (e.key === "Backspace" && !inputValue && selected.length > 0) {
-      onChange(selected.slice(0, selected.length - 1));
+    const input = inputRef.current
+    if (input) {
+      if (e.key === "Delete" || e.key === "Backspace") {
+        if (input.value === "") {
+          const newSelected = [...selected];
+          newSelected.pop();
+          onChange(newSelected);
+        }
+      }
+      if (e.key === "Escape") {
+        input.blur();
+      }
     }
   };
 
-  const selectedOptions = options.filter(option => selected.includes(option.value));
+  const selectedOptions = selected.map(value => options.find(option => option.value === value)).filter(Boolean) as Option[];
 
   return (
     <Command onKeyDown={handleKeyDown} className={cn("overflow-visible bg-transparent", className)}>
@@ -94,7 +98,7 @@ export function MultiSelect({
         </div>
       </div>
       <div className="relative mt-2">
-        {open && (options.length > 0 || inputValue) ? (
+        {open && options.length > 0 ? (
           <div className="absolute w-full z-10 top-0 rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in">
             <CommandList>
                 <CommandGroup>
@@ -125,4 +129,3 @@ export function MultiSelect({
     </Command>
   );
 }
-
