@@ -123,6 +123,7 @@ const onboardingSchema = z.object({
   terms: z.boolean().refine(val => val === true, {
       message: "You must agree to the terms and conditions."
   }),
+  lastUpdatedAt: z.string().optional(),
 
 }).refine(data => {
     if (data.school === 'other') {
@@ -280,7 +281,14 @@ export default function OnboardingPage() {
                                                 </div>
                                             ));
                                         }
-                                        displayValue = value.join(', ');
+                                        if (key === 'preferredLocations') {
+                                            displayValue = value.map(v => locationOptions.find(o => o.value === v)?.label || v).join(', ');
+                                        } else if (key === 'roleInterests') {
+                                             displayValue = value.map(v => roleOptions.find(o => o.value === v)?.label || v).join(', ');
+                                        }
+                                        else {
+                                            displayValue = value.join(', ');
+                                        }
                                     }
                                 } else if (typeof value === 'boolean') {
                                     displayValue = value ? 'Yes' : 'No';
