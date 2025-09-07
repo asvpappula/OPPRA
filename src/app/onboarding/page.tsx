@@ -7,25 +7,27 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Upload, Save, Github, Linkedin, Link as LinkIcon, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { saveUserProfile } from '@/lib/user-profile';
 import { useToast } from '@/hooks/use-toast';
 import { Combobox } from '@/components/ui/combobox';
 import { universities, degrees, majors } from '@/lib/education-data';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const steps = [
   { id: '01', name: 'Basics', fields: ['firstName', 'lastName', 'email', 'phone', 'preferredName'] },
   { id: '02', name: 'Education', fields: ['school', 'otherSchool', 'degree', 'major', 'gradDate', 'gpa'] },
   { id: '03', name: 'Preferences', fields: ['roleInterests', 'employmentType', 'workAuthorization'] },
-  { id: '04', name: 'Skills', fields: ['skills', 'github', 'linkedin', 'portfolio'] },
+  { id: '04', name: 'Skills & Portfolio', fields: ['skills', 'github', 'linkedin', 'portfolio', 'resume'] },
   { id: '05', name: 'Experience', fields: ['experience'] },
   { id: '06', name: 'Final Details', fields: ['companySize', 'industry', 'updates'] },
-  { id: '07', name: 'Submit', fields: [] },
+  { id: '07', name: 'Submit', fields: ['terms'] },
 ];
 
 const onboardingSchema = z.object({
@@ -44,7 +46,38 @@ const onboardingSchema = z.object({
   gradDate: z.string().min(1, 'Graduation date is required'),
   gpa: z.string().optional(),
 
-  // Will add more schemas for other steps later
+  // Preferences
+  roleInterests: z.array(z.string()).nonempty("Select at least one role."),
+  employmentType: z.enum(['internship', 'co-op', 'full-time']),
+  workAuthorization: z.string().min(1, 'Work authorization is required'),
+  
+  // Skills & Portfolio
+  skills: z.array(z.string()).nonempty("Select at least one skill."),
+  github: z.string().url().optional().or(z.literal('')),
+  linkedin: z.string().url().optional().or(z.literal('')),
+  portfolio: z.string().url().optional().or(z.literal('')),
+  resume: z.any().optional(),
+
+  // Experience
+  experience: z.array(z.object({
+      title: z.string().min(1, "Title is required"),
+      company: z.string().min(1, "Company is required"),
+      startDate: z.string().min(1, "Start date is required"),
+      endDate: z.string().optional(),
+      description: z.string().optional(),
+  })).optional(),
+
+  // Final Details
+  companySize: z.enum(['startup', 'mid-size', 'big-tech', 'open']),
+  industry: z.array(z.string()).nonempty("Select at least one industry."),
+  updates: z.object({
+      email: z.boolean(),
+      sms: z.boolean(),
+  }),
+  terms: z.boolean().refine(val => val === true, {
+      message: "You must agree to the terms and conditions."
+  }),
+
 }).refine(data => {
     if (data.school === 'other') {
         return !!data.otherSchool && data.otherSchool.length > 0;
@@ -77,6 +110,18 @@ export default function OnboardingPage() {
       minor: '',
       gradDate: '',
       gpa: '',
+      roleInterests: [],
+      employmentType: 'internship',
+      workAuthorization: '',
+      skills: [],
+      github: '',
+      linkedin: '',
+      portfolio: '',
+      experience: [],
+      companySize: 'open',
+      industry: [],
+      updates: { email: true, sms: false },
+      terms: false,
     },
     mode: "onChange",
   });
@@ -305,16 +350,216 @@ export default function OnboardingPage() {
                                  </div>
                             </div>
                         )}
-                        {/* Placeholder for other steps */}
-                        {currentStep > 1 && currentStep < steps.length -1 && (
-                             <div className="text-center py-12">
-                                <p className="text-muted-foreground">Step {currentStep + 1} is under construction.</p>
+                        {currentStep === 2 && (
+                            <div className="space-y-4">
+                                <FormField
+                                    control={form.control}
+                                    name="roleInterests"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Role Interests</FormLabel>
+                                            <FormDescription>Select all that apply.</FormDescription>
+                                            <FormControl>
+                                                {/* Replace with a proper multi-select chip component */}
+                                                <Input placeholder="SWE, AI/ML, Data, Design, PM, Quant" {...field} className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="workAuthorization"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-col">
+                                            <FormLabel>Work Authorization in the U.S.</FormLabel>
+                                            <Combobox 
+                                                options={[
+                                                    {label: "U.S. Citizen / Permanent Resident", value: "citizen-pr"},
+                                                    {label: "F-1 CPT/OPT", value: "f1-cpt-opt"},
+                                                    {label: "J-1", value: "j1"},
+                                                    {label: "H-1B", value: "h1b"},
+                                                    {label: "Other", value: "other"},
+                                                ]}
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                placeholder="Select your status..."
+                                                searchPlaceholder="Search status..."
+                                                emptyPlaceholder="Status not found."
+                                            />
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                        )}
+                        {currentStep === 3 && (
+                            <div className="space-y-4">
+                                <FormField
+                                    control={form.control}
+                                    name="skills"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Skills</FormLabel>
+                                             <FormDescription>Separate skills with a comma.</FormDescription>
+                                            <FormControl>
+                                                <Input placeholder="Python, Java, C++, React, SQL, AWS, Figma" {...field} className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField control={form.control} name="github" render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>GitHub URL</FormLabel>
+                                        <div className="relative">
+                                            <Github className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/>
+                                            <FormControl><Input placeholder="https://github.com/your-username" {...field} className="bg-transparent glow-input pl-10" /></FormControl>
+                                        </div>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                                <FormField control={form.control} name="linkedin" render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>LinkedIn URL</FormLabel>
+                                         <div className="relative">
+                                            <Linkedin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/>
+                                            <FormControl><Input placeholder="https://linkedin.com/in/your-profile" {...field} className="bg-transparent glow-input pl-10" /></FormControl>
+                                        </div>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                                <FormField control={form.control} name="portfolio" render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Portfolio URL (Optional)</FormLabel>
+                                         <div className="relative">
+                                            <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"/>
+                                            <FormControl><Input placeholder="https://your.portfolio.site" {...field} className="bg-transparent glow-input pl-10" /></FormControl>
+                                        </div>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}/>
+                                 <FormField control={form.control} name="resume" render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Upload Resume</FormLabel>
+                                        <FormControl>
+                                            <Button asChild variant="outline" className="w-full cursor-pointer">
+                                                <label>
+                                                    <Upload className="mr-2 h-4 w-4" />
+                                                    Choose a file...
+                                                    <Input type="file" {...field} className="hidden"/>
+                                                </label>
+                                            </Button>
+                                        </FormControl>
+                                        <FormDescription>Upload a PDF. This will be used to help autofill future applications.</FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                 )}/>
+                            </div>
+                        )}
+                        {currentStep === 4 && (
+                            <div className="space-y-4">
+                               <FormItem>
+                                   <FormLabel>Past Experience</FormLabel>
+                                   <FormDescription>Add your previous work experiences. This is optional.</FormDescription>
+                                   <FormControl>
+                                       <Textarea placeholder="Add work experience here..." rows={5} />
+                                   </FormControl>
+                               </FormItem>
+                            </div>
+                        )}
+                         {currentStep === 5 && (
+                             <div className="space-y-4">
+                                <FormField
+                                    control={form.control}
+                                    name="companySize"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-col">
+                                            <FormLabel>Company Size Preference</FormLabel>
+                                            <Combobox 
+                                                options={[
+                                                    {label: "Startup (1-50 employees)", value: "startup"},
+                                                    {label: "Mid-size (51-1000 employees)", value: "mid-size"},
+                                                    {label: "Big Tech (1001+ employees)", value: "big-tech"},
+                                                    {label: "Open to any size", value: "open"},
+                                                ]}
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                placeholder="Select a size..."
+                                                searchPlaceholder="Search sizes..."
+                                                emptyPlaceholder="Size not found."
+                                            />
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="industry"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Industry Preferences</FormLabel>
+                                             <FormDescription>Select all that apply, separated by commas.</FormDescription>
+                                            <FormControl>
+                                                <Input placeholder="Fintech, Health, AI, SaaS, E-commerce" {...field} className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                 <FormField
+                                    control={form.control}
+                                    name="updates.email"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                                            <div className="space-y-0.5">
+                                                <FormLabel className="text-base">Email Updates</FormLabel>
+                                                <FormDescription>Receive email notifications about new roles and application updates.</FormDescription>
+                                            </div>
+                                            <FormControl>
+                                                <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="updates.sms"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                                            <div className="space-y-0.5">
+                                                <FormLabel className="text-base">SMS Updates</FormLabel>
+                                                <FormDescription>Receive text message notifications for urgent updates.</FormDescription>
+                                            </div>
+                                            <FormControl>
+                                                <Checkbox checked={field.value} onCheckedChange={field.onChange} disabled={!form.watch('phone')} />
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
                              </div>
                         )}
                         {currentStep === steps.length - 1 && (
-                            <div className="text-center py-12">
+                            <div className="space-y-6 text-center py-12">
                                 <h2 className="text-2xl font-bold font-headline mb-4">Ready to Submit?</h2>
-                                <p className="text-muted-foreground mb-6">Review your information and submit to complete your profile.</p>
+                                <p className="text-muted-foreground mb-6">Review your information on the previous steps and submit to complete your profile.</p>
+                                <FormField
+                                    control={form.control}
+                                    name="terms"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 justify-center">
+                                             <FormControl>
+                                                <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                             </FormControl>
+                                            <div className="space-y-1 leading-none">
+                                                <FormLabel>
+                                                   I agree to the <a href="#" className="text-primary hover:underline">Terms of Service</a> and <a href="#" className="text-primary hover:underline">Privacy Policy</a>.
+                                                </FormLabel>
+                                                <FormMessage />
+                                            </div>
+                                        </FormItem>
+                                    )}
+                                />
                                 <Button type="submit" size="lg" className="w-full max-w-xs mx-auto group bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_hsl(var(--primary)/0.4)]">
                                     Complete Onboarding
                                     <Check className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -347,3 +592,4 @@ export default function OnboardingPage() {
     </div>
   );
 }
+
