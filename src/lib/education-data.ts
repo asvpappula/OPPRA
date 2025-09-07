@@ -44,27 +44,19 @@ export const universities = [
 ];
 
 export const degrees = [
-    { value: "associate-of-arts", label: "Associate of Arts (A.A.)" },
-    { value: "associate-of-science", label: "Associate of Science (A.S.)" },
-    { value: "associate-of-applied-science", label: "Associate of Applied Science (A.A.S.)" },
-    { value: "bachelor-of-arts", label: "Bachelor of Arts (B.A.)" },
+    { value: "associate", label: "Associate" },
     { value: "bachelor-of-science", label: "Bachelor of Science (B.S.)" },
-    { value: "bachelor-of-fine-arts", label: "Bachelor of Fine Arts (B.F.A.)" },
-    { value: "bachelor-of-business-administration", label: "Bachelor of Business Administration (B.B.A.)" },
-    { value: "master-of-arts", label: "Master of Arts (M.A.)" },
-    { value: "master-of-science", label: "Master of Science (M.S.)" },
-    { value: "master-of-business-administration", label: "Master of Business Administration (M.B.A.)" },
-    { value: "master-of-fine-arts", label: "Master of Fine Arts (M.F.A.)" },
-    { value: "master-of-public-health", label: "Master of Public Health (M.P.H.)" },
-    { value: "doctor-of-philosophy", label: "Doctor of Philosophy (Ph.D.)" },
-    { value: "juris-doctor", label: "Juris Doctor (J.D.)" },
-    { value: "doctor-of-medicine", label: "Doctor of Medicine (M.D.)" },
-    { value: "doctor-of-education", label: "Doctor of Education (Ed.D.)" },
+    { value: "bachelor-of-arts", label: "Bachelor of Arts (B.A.)" },
+    { value: "master", label: "Master’s" },
+    { value: "mba", label: "MBA" },
+    { value: "phd", label: "PhD" },
     { value: "other", label: "Other" },
 ];
 
 export const majors = [
     { value: "computer-science", label: "Computer Science" },
+    { value: "data-science", label: "Data Science" },
+    { value: "computer-engineering", label: "Computer Engineering" },
     { value: "electrical-engineering", label: "Electrical Engineering" },
     { value: "mechanical-engineering", label: "Mechanical Engineering" },
     { value: "biology", label: "Biology" },
@@ -73,16 +65,24 @@ export const majors = [
     { value: "mathematics", label: "Mathematics" },
     { value: "psychology", label: "Psychology" },
     { value: "economics", label: "Economics" },
-    { value: "business-administration", label: "Business Administration" },
     { value: "finance", label: "Finance" },
+    { value: "business-administration", label: "Business Administration" },
     { value: "marketing", label: "Marketing" },
     { value: "communications", label: "Communications" },
     { value: "english-literature", label: "English Literature" },
     { value: "history", label: "History" },
     { value: "political-science", label: "Political Science" },
     { value: "sociology", label: "Sociology" },
-    { value: "art-history", label: "Art History" },
     { value: "graphic-design", label: "Graphic Design" },
-    { value: "nursing", label: "Nursing" },
+    { value: "other", label: "Other" },
+];
+
+export const classStandings = [
+    { value: "freshman", label: "Freshman" },
+    { value: "sophomore", label: "Sophomore" },
+    { value: "junior", label: "Junior" },
+    { value: "senior", label: "Senior" },
+    { value: "5th-year", label: "5th Year" },
+    { value: "graduate", label: "Graduate" },
     { value: "other", label: "Other" },
 ];

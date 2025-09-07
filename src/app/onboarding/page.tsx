@@ -16,13 +16,13 @@ import { Progress } from '@/components/ui/progress';
 import { saveUserProfile } from '@/lib/user-profile';
 import { useToast } from '@/hooks/use-toast';
 import { Combobox } from '@/components/ui/combobox';
-import { universities, degrees, majors } from '@/lib/education-data';
+import { universities, degrees, majors, classStandings } from '@/lib/education-data';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 
 const steps = [
   { id: '01', name: 'Basics', fields: ['legalFirstName', 'legalLastName', 'email', 'phone', 'preferredName', 'dateOfBirth', 'genderIdentity', 'pronouns', 'address'] },
-  { id: '02', name: 'Education', fields: ['school', 'otherSchool', 'degree', 'major', 'gradDate', 'gpa'] },
+  { id: '02', name: 'Education', fields: ['school', 'otherSchool', 'degree', 'major', 'minor', 'classStanding', 'gradDate', 'gpa'] },
   { id: '03', name: 'Preferences', fields: ['roleInterests', 'employmentType', 'workAuthorization'] },
   { id: '04', name: 'Skills & Portfolio', fields: ['skills', 'github', 'linkedin', 'portfolio', 'resume'] },
   { id: '05', name: 'Experience', fields: ['experience'] },
@@ -56,6 +56,7 @@ const onboardingSchema = z.object({
   degree: z.string().min(1, 'Degree is required'),
   major: z.string().min(1, 'Major is required'),
   minor: z.string().optional(),
+  classStanding: z.string().min(1, 'Class standing is required'),
   gradDate: z.string().min(1, 'Graduation date is required'),
   gpa: z.string().optional(),
 
@@ -70,9 +71,9 @@ const onboardingSchema = z.object({
   linkedin: z.string().url().optional().or(z.literal('')),
   portfolio: z.string().url().optional().or(z.literal('')),
   resume: z.any()
-    .refine((files) => files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+    .refine((files) => !files || files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
     .refine(
-      (files) => ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
+      (files) => !files || ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
       "Only .pdf files are accepted."
     ).optional(),
 
@@ -136,6 +137,7 @@ export default function OnboardingPage() {
       degree: '',
       major: '',
       minor: '',
+      classStanding: '',
       gradDate: '',
       gpa: '',
       roleInterests: [],
@@ -424,7 +426,7 @@ export default function OnboardingPage() {
                                         name="degree"
                                         render={({ field }) => (
                                             <FormItem className="flex flex-col">
-                                                <FormLabel>Degree</FormLabel>
+                                                <FormLabel>Degree Program</FormLabel>
                                                 <Combobox 
                                                     options={degrees}
                                                     value={field.value}
@@ -442,7 +444,7 @@ export default function OnboardingPage() {
                                         name="major"
                                         render={({ field }) => (
                                             <FormItem className="flex flex-col">
-                                                <FormLabel>Major</FormLabel>
+                                                <FormLabel>Major(s)</FormLabel>
                                                 <Combobox 
                                                     options={majors}
                                                     value={field.value}
@@ -456,13 +458,49 @@ export default function OnboardingPage() {
                                         )}
                                     />
                                 </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <FormField
+                                        control={form.control}
+                                        name="minor"
+                                        render={({ field }) => (
+                                            <FormItem className="flex flex-col">
+                                                <FormLabel>Minor(s) (Optional)</FormLabel>
+                                                <Combobox 
+                                                    options={majors}
+                                                    value={field.value}
+                                                    onChange={field.onChange}
+                                                    placeholder="Select your minor..."
+                                                    searchPlaceholder="Search minors..."
+                                                    emptyPlaceholder="Minor not found."
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="classStanding"
+                                        render={({ field }) => (
+                                            <FormItem className="flex flex-col">
+                                                <FormLabel>Class Standing</FormLabel>
+                                                <Combobox 
+                                                    options={classStandings}
+                                                    value={field.value}
+                                                    onChange={field.onChange}
+                                                    placeholder="Select your class standing..."
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <FormField
                                         control={form.control}
                                         name="gradDate"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Graduation Date</FormLabel>
+                                                <FormLabel>Expected Graduation Month/Year</FormLabel>
                                                 <FormControl><Input placeholder="MM/YYYY" {...field} className="bg-transparent glow-input" /></FormControl>
                                                 <FormMessage />
                                             </FormItem>
@@ -474,7 +512,8 @@ export default function OnboardingPage() {
                                         render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel>GPA (Optional)</FormLabel>
-                                                <FormControl><Input placeholder="e.g. 3.8" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                <FormControl><Input placeholder="e.g. 3.8 / 4.00" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                <FormDescription>You can choose not to answer.</FormDescription>
                                                 <FormMessage />
                                             </FormItem>
                                         )}
@@ -728,4 +767,3 @@ export default function OnboardingPage() {
     </div>
   );
 }
-
