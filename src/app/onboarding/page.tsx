@@ -21,7 +21,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 
 const steps = [
-  { id: '01', name: 'Basics', fields: ['firstName', 'lastName', 'email', 'phone', 'preferredName'] },
+  { id: '01', name: 'Basics', fields: ['legalFirstName', 'legalLastName', 'email', 'phone', 'preferredName', 'dateOfBirth', 'genderIdentity', 'pronouns', 'address'] },
   { id: '02', name: 'Education', fields: ['school', 'otherSchool', 'degree', 'major', 'gradDate', 'gpa'] },
   { id: '03', name: 'Preferences', fields: ['roleInterests', 'employmentType', 'workAuthorization'] },
   { id: '04', name: 'Skills & Portfolio', fields: ['skills', 'github', 'linkedin', 'portfolio', 'resume'] },
@@ -34,11 +34,21 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_FILE_TYPES = ["application/pdf"];
 
 const onboardingSchema = z.object({
-  firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
+  legalFirstName: z.string().min(1, 'First name is required'),
+  legalLastName: z.string().min(1, 'Last name is required'),
   email: z.string().email().min(1, 'Email is required'),
   phone: z.string().optional(),
   preferredName: z.string().optional(),
+  dateOfBirth: z.string().min(1, 'Date of birth is required'),
+  genderIdentity: z.string().min(1, 'Gender identity is required'),
+  pronouns: z.string().min(1, 'Pronouns are required'),
+  address: z.object({
+    street: z.string().min(1, "Street is required"),
+    city: z.string().min(1, "City is required"),
+    state: z.string().min(1, "State is required"),
+    zip: z.string().min(1, "Zip code is required"),
+    country: z.string().min(1, "Country is required"),
+  }),
   
   // Education
   school: z.string().min(1, 'School is required'),
@@ -60,11 +70,10 @@ const onboardingSchema = z.object({
   linkedin: z.string().url().optional().or(z.literal('')),
   portfolio: z.string().url().optional().or(z.literal('')),
   resume: z.any()
-    .refine((files) => files?.length == 1, "Resume is required.")
     .refine((files) => files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
     .refine(
       (files) => ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
-      ".pdf files are accepted."
+      "Only .pdf files are accepted."
     ).optional(),
 
   // Experience
@@ -107,11 +116,21 @@ export default function OnboardingPage() {
   const form = useForm<OnboardingFormValues>({
     resolver: zodResolver(onboardingSchema),
     defaultValues: {
-      firstName: '',
-      lastName: '',
+      legalFirstName: '',
+      legalLastName: '',
       email: 'student@example.com', // Prefill with auth user email
       phone: '',
       preferredName: '',
+      dateOfBirth: '',
+      genderIdentity: '',
+      pronouns: '',
+      address: {
+          street: '',
+          city: '',
+          state: '',
+          zip: '',
+          country: 'United States',
+      },
       school: '',
       otherSchool: '',
       degree: '',
@@ -204,10 +223,10 @@ export default function OnboardingPage() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <FormField
                                         control={form.control}
-                                        name="firstName"
+                                        name="legalFirstName"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>First Name</FormLabel>
+                                                <FormLabel>Legal First Name</FormLabel>
                                                 <FormControl><Input placeholder="John" {...field} className="bg-transparent glow-input" /></FormControl>
                                                 <FormMessage />
                                             </FormItem>
@@ -215,39 +234,17 @@ export default function OnboardingPage() {
                                     />
                                     <FormField
                                         control={form.control}
-                                        name="lastName"
+                                        name="legalLastName"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Last Name</FormLabel>
+                                                <FormLabel>Legal Last Name</FormLabel>
                                                 <FormControl><Input placeholder="Doe" {...field} className="bg-transparent glow-input" /></FormControl>
                                                 <FormMessage />
                                             </FormItem>
                                         )}
                                     />
                                 </div>
-                                 <FormField
-                                    control={form.control}
-                                    name="email"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Email</FormLabel>
-                                            <FormControl><Input type="email" {...field} readOnly className="bg-muted/50" /></FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <FormField
-                                        control={form.control}
-                                        name="phone"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Phone (Optional)</FormLabel>
-                                                <FormControl><Input placeholder="(123) 456-7890" {...field} className="bg-transparent glow-input" /></FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
                                     <FormField
                                         control={form.control}
                                         name="preferredName"
@@ -255,6 +252,132 @@ export default function OnboardingPage() {
                                             <FormItem>
                                                 <FormLabel>Preferred Name (Optional)</FormLabel>
                                                 <FormControl><Input placeholder="Johnny" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="dateOfBirth"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Date of Birth</FormLabel>
+                                                <FormControl><Input type="date" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <FormField
+                                        control={form.control}
+                                        name="genderIdentity"
+                                        render={({ field }) => (
+                                            <FormItem className="flex flex-col">
+                                                <FormLabel>Gender Identity</FormLabel>
+                                                <Combobox 
+                                                    options={[
+                                                        { label: 'Male', value: 'male' },
+                                                        { label: 'Female', value: 'female' },
+                                                        { label: 'Non-binary', value: 'non-binary' },
+                                                        { label: 'Prefer not to say', value: 'prefer-not-to-say' },
+                                                        { label: 'Other', value: 'other' }
+                                                    ]}
+                                                    value={field.value}
+                                                    onChange={field.onChange}
+                                                    placeholder="Select your gender..."
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="pronouns"
+                                        render={({ field }) => (
+                                            <FormItem className="flex flex-col">
+                                                <FormLabel>Pronouns</FormLabel>
+                                                <Combobox 
+                                                     options={[
+                                                        { label: 'He/Him', value: 'he-him' },
+                                                        { label: 'She/Her', value: 'she-her' },
+                                                        { label: 'They/Them', value: 'they-them' },
+                                                        { label: 'Custom', value: 'custom' },
+                                                    ]}
+                                                    value={field.value}
+                                                    onChange={field.onChange}
+                                                    placeholder="Select your pronouns..."
+                                                />
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <FormField
+                                        control={form.control}
+                                        name="phone"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Phone Number</FormLabel>
+                                                <FormControl><Input placeholder="(123) 456-7890" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                     <FormField
+                                        control={form.control}
+                                        name="email"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Personal Email</FormLabel>
+                                                <FormControl><Input type="email" {...field} readOnly className="bg-muted/50" /></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
+                                <FormField
+                                    control={form.control}
+                                    name="address.street"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Street Address</FormLabel>
+                                            <FormControl><Input placeholder="123 Main St" {...field} className="bg-transparent glow-input" /></FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                     <FormField
+                                        control={form.control}
+                                        name="address.city"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>City</FormLabel>
+                                                <FormControl><Input placeholder="Anytown" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                     <FormField
+                                        control={form.control}
+                                        name="address.state"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>State</FormLabel>
+                                                <FormControl><Input placeholder="CA" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                     <FormField
+                                        control={form.control}
+                                        name="address.zip"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Zip Code</FormLabel>
+                                                <FormControl><Input placeholder="12345" {...field} className="bg-transparent glow-input" /></FormControl>
                                                 <FormMessage />
                                             </FormItem>
                                         )}
@@ -451,18 +574,19 @@ export default function OnboardingPage() {
                                  <FormField
                                     control={form.control}
                                     name="resume"
-                                    render={({ field }) => (
+                                    render={({ field: { onChange, value, ...rest } }) => (
                                         <FormItem>
                                             <FormLabel>Upload Resume</FormLabel>
                                             <FormControl>
                                                 <Input
                                                     type="file"
                                                     accept=".pdf"
-                                                    onChange={(e) => field.onChange(e.target.files)}
+                                                    onChange={(e) => onChange(e.target.files)}
                                                     className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+                                                    {...rest}
                                                 />
                                             </FormControl>
-                                            <FormDescription>Upload a PDF. This will be used to help autofill future applications.</FormDescription>
+                                            <FormDescription>Upload a PDF (max 5MB). This will be used to help autofill future applications.</FormDescription>
                                             <FormMessage />
                                         </FormItem>
                                     )}
