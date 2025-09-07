@@ -12,9 +12,7 @@ export default function ProfilePage() {
         </p>
       </div>
       <Separator />
-      <div className="mx-auto w-full">
-          <ProfileForm />
-      </div>
+      <ProfileForm />
     </div>
   );
 }
