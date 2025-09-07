@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { Job } from "@/lib/mock-data";
 import { jobMatchAndRecommend } from "@/ai/flows/automated-application";
 import { useToast } from "@/hooks/use-toast";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, Briefcase, Zap, Loader2, ArrowRight } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { getUserProfile } from "@/lib/user-profile";
 
 type MatchResult = {
   score: number;
@@ -26,9 +27,21 @@ export default function JobCard({ job }: { job: Job }) {
   const getMatch = async () => {
     setIsLoading(true);
     try {
-      // In a real app, userProfile would be fetched from the DB or a global state.
-      const userProfile = "Experienced Senior React developer with 8 years in TypeScript and Next.js. Prefers remote work in fast-paced startup environments and has a strong portfolio in building scalable e-commerce platforms.";
-      const result = await jobMatchAndRecommend({ userProfile, jobDescription: job.description });
+      const userProfileData = getUserProfile();
+      if (!userProfileData) {
+        toast({
+          title: "Profile Not Found",
+          description: "Please complete the onboarding questionnaire first.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      const userProfileString = Object.entries(userProfileData)
+        .map(([key, value]) => `${key}: ${value}`)
+        .join('\n');
+        
+      const result = await jobMatchAndRecommend({ userProfile: userProfileString, jobDescription: job.description });
       setMatchResult({ score: result.matchScore, reasoning: result.reasoning });
     } catch (error) {
       console.error("Failed to get match score:", error);

@@ -19,7 +19,8 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Combobox } from '@/components/ui/combobox';
 import { universities, degrees, majors } from '@/lib/education-data';
 import { ArrowLeft, ArrowRight, CheckCircle, User, BookOpen, Briefcase, Star, FolderGit2, Anchor } from 'lucide-react';
-
+import { saveUserProfile } from '@/lib/user-profile';
+import { useToast } from '@/hooks/use-toast';
 
 const steps = [
   { id: 'Personal Info', icon: User },
@@ -39,7 +40,7 @@ const personalInfoSchema = z.object({
   relocation: z.boolean().default(false),
 });
 
-const educationSchema = z.object({
+const baseEducationSchema = z.object({
   university: z.string().min(1, 'University is required'),
   universityCustom: z.string().optional(),
   degree: z.string().min(1, 'Degree is required'),
@@ -47,14 +48,6 @@ const educationSchema = z.object({
   gpa: z.string().min(1, 'GPA is required'),
   gradDate: z.string().min(1, 'Graduation date is required'),
   coursework: z.string().optional(),
-}).refine(data => {
-    if (data.university === 'other' && !data.universityCustom) {
-        return false;
-    }
-    return true;
-}, {
-    message: "Please specify your university",
-    path: ["universityCustom"],
 });
 
 const experienceSchema = z.object({
@@ -93,18 +86,28 @@ const finalDetailsSchema = z.object({
 
 const formSchema = z.object({})
   .merge(personalInfoSchema)
-  .merge(educationSchema)
+  .merge(baseEducationSchema)
   .merge(experienceSchema)
   .merge(skillsSchema)
   .merge(projectsSchema)
   .merge(preferencesSchema)
-  .merge(finalDetailsSchema);
+  .merge(finalDetailsSchema)
+  .refine(data => {
+    if (data.university === 'other' && !data.universityCustom) {
+        return false;
+    }
+    return true;
+}, {
+    message: "Please specify your university",
+    path: ["universityCustom"],
+});
 
-type OnboardingFormValues = z.infer<typeof formSchema>;
+export type OnboardingFormValues = z.infer<typeof formSchema>;
 
 export default function OnboardingPage() {
   const [currentStep, setCurrentStep] = useState(0);
   const router = useRouter();
+  const { toast } = useToast();
   
   const form = useForm<OnboardingFormValues>({
     resolver: zodResolver(formSchema),
@@ -112,12 +115,37 @@ export default function OnboardingPage() {
         relocation: false,
         workModel: 'hybrid',
         authorization: 'no',
+        universityCustom: '',
+        coursework: '',
+        internships: '',
+        research: '',
+        volunteer: '',
+        tools: '',
+        languages: '',
+        title: '',
+        description: '',
+        link: '',
+        linkedin: '',
+        github: '',
     }
   });
 
   const processForm = (data: OnboardingFormValues) => {
-    console.log(data);
-    router.push('/dashboard');
+    try {
+      saveUserProfile(data);
+      toast({
+        title: "Profile Saved!",
+        description: "Your professional profile has been created successfully.",
+      });
+      router.push('/dashboard');
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Could not save your profile. Please try again.",
+        variant: "destructive",
+      });
+      console.error("Failed to save profile:", error);
+    }
   };
 
   const nextStep = async () => {
@@ -126,9 +154,9 @@ export default function OnboardingPage() {
     if (currentStep === 1) fields = ['university', 'degree', 'major', 'gpa', 'gradDate', 'universityCustom'];
     if (currentStep === 2) fields = []; // All optional
     if (currentStep === 3) fields = ['programming'];
-    if (currentStep === 4) fields = []; // All optional
+    if (currentStep === 4) fields = ['link'];
     if (currentStep === 5) fields = ['role', 'industry', 'workModel', 'startDate'];
-    if (currentStep === 6) fields = ['authorization', 'availability'];
+    if (currentStep === 6) fields = ['authorization', 'availability', 'linkedin', 'github'];
     
     const isValid = await form.trigger(fields);
     if (isValid) {
@@ -155,15 +183,17 @@ export default function OnboardingPage() {
           <div className="flex justify-center items-center mb-4">
              {steps.map((step, index) => {
                 const Icon = step.icon;
+                const isCompleted = index < currentStep;
+                const isCurrent = index === currentStep;
                 return (
                     <div key={step.id} className="flex items-center">
-                        <div className={`flex flex-col items-center ${index <= currentStep ? 'text-primary' : 'text-muted-foreground'}`}>
-                           <div className={`h-8 w-8 rounded-full flex items-center justify-center border-2 ${index <= currentStep ? 'border-primary' : 'border-muted'}`}>
+                        <div className={`flex flex-col items-center transition-colors duration-300 ${isCurrent || isCompleted ? 'text-primary' : 'text-muted-foreground'}`}>
+                           <div className={`h-8 w-8 rounded-full flex items-center justify-center border-2 transition-colors duration-300 ${isCurrent || isCompleted ? 'border-primary' : 'border-muted'}`}>
                                <Icon className="h-4 w-4" />
                            </div>
                            <p className="text-xs mt-1 text-center">{step.id}</p>
                         </div>
-                        {index < steps.length - 1 && <div className={`flex-auto border-t-2 mx-2 ${index < currentStep ? 'border-primary' : 'border-muted'}`} />}
+                        {index < steps.length - 1 && <div className={`flex-auto border-t-2 mx-2 transition-colors duration-300 ${isCompleted ? 'border-primary' : 'border-muted'}`} />}
                     </div>
                 )
              })}
@@ -434,14 +464,14 @@ export default function OnboardingPage() {
                     </div>
                   )}
 
-                  <div className="flex justify-between">
-                    <Button variant="secondary" onClick={prevStep} disabled={currentStep === 0}>
+                  <div className="flex justify-between pt-8">
+                    <Button variant="outline" type="button" onClick={prevStep} disabled={currentStep === 0} className="hover:bg-primary/10 hover:text-primary border-primary/30">
                       <ArrowLeft className="mr-2 h-4 w-4" />
                       Previous
                     </Button>
-                    <Button onClick={nextStep}>
+                    <Button type="button" onClick={nextStep} className="group bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_hsl(var(--primary)/0.4)]">
                       {currentStep === steps.length - 1 ? 'Submit' : 'Next'}
-                      <ArrowRight className="ml-2 h-4 w-4" />
+                      <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </Button>
                   </div>
                 </form>
@@ -453,4 +483,3 @@ export default function OnboardingPage() {
     </div>
   );
 }
-

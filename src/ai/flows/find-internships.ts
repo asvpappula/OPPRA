@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
-import { ApifyClient } from 'apify-client';
 
 const FindInternshipsInputSchema = z.object({
   role: z.string().describe('The desired internship role.'),
@@ -37,157 +36,52 @@ export async function findInternships(input: FindInternshipsInput): Promise<Find
   return findInternshipsFlow(input);
 }
 
-function getApifyClient(): ApifyClient {
-    if (!process.env.APIFY_TOKEN) {
-        console.error("APIFY_TOKEN is not set in .env file.");
-        throw new Error("Apify token is not configured.");
-    }
-    return new ApifyClient({ token: process.env.APIFY_TOKEN });
-}
-
-async function scrapeLinkedIn(query: string): Promise<FindInternshipsOutput> {
-    console.log(`Starting Apify scrape for LinkedIn with query: ${query}`);
-    const client = getApifyClient();
-    
-    // Using a specialized LinkedIn scraper actor for better reliability
-    const actorCall = await client.actor('surayareddy/linkedin-jobs-scraper').call({
-        "search_keywords": query,
-        "location": "United States", // You can make this dynamic later
-        "max_pages": 1, // Limit for demo purposes
-        "max_jobs": 10, // Limit for demo purposes
-    });
-
-    const { items } = await client.dataset(actorCall.defaultDatasetId).listItems();
-    
-    const jobs = items.map((item: any) => ({
-        id: item.job_id || item.job_url,
-        title: item.job_title,
-        company: item.company_name,
-        location: item.job_location,
-        type: "Internship", // The scraper might not specify this, so we assume for now.
-        description: item.job_description || "No description available.",
-        postedAt: item.posted_on || new Date().toISOString(),
-        url: item.job_url,
-    }));
-
-    console.log(`Found ${jobs.length} jobs on LinkedIn.`);
-    return { jobs };
-}
-
-async function scrapeIndeed(query: string): Promise<FindInternshipsOutput> {
-    console.log(`Starting Apify scrape for Indeed with query: ${query}`);
-    const client = getApifyClient();
-    
-    const actorCall = await client.actor('dtrungtin/indeed-scraper').call({
-        "positions": query,
-        "country": "US",
-        "location": "United States",
-        "maxItems": 10, // Limit for demo purposes
-    });
-
-    const { items } = await client.dataset(actorCall.defaultDatasetId).listItems();
-
-    const jobs = items.map((item: any) => ({
-        id: item.jobKey || item.url,
-        title: item.title,
-        company: item.company,
-        location: item.location,
-        type: "Internship",
-        description: item.summary || "No description available.",
-        postedAt: item.postedAt || new Date().toISOString(),
-        url: item.url,
-    }));
-    
-    console.log(`Found ${jobs.length} jobs on Indeed.`);
-    return { jobs };
-}
-
-async function scrapeHandshake(query: string): Promise<FindInternshipsOutput> {
-    console.log(`Attempting to scrape Handshake with query: ${query}`);
-    // NOTE: As of now, there is no reliable, public Apify actor for Handshake
-    // because it requires authentication. To implement this, you would need to
-    // find or build a custom actor that can handle the Handshake login process.
-    // For now, this function will return an empty array.
-    
-    // Example of what it might look like with a custom actor:
-    /*
-    const client = getApifyClient();
-    const actorCall = await client.actor('your-custom-handshake-actor').call({
-        "searchQuery": query,
-        "maxResults": 10,
-    });
-    const { items } = await client.dataset(actorCall.defaultDatasetId).listItems();
-    const jobs = items.map(...) // map items to JobSchema
-    return { jobs };
-    */
-    
-    console.log("No public Handshake scraper available. Returning 0 jobs.");
-    return { jobs: [] };
-}
-
-
 const findInternshipsTool = ai.defineTool(
     {
         name: 'findInternshipsTool',
-        description: 'Search for internships on LinkedIn, Indeed, and Handshake.',
+        description: 'Search for internships based on a query.',
         inputSchema: z.object({
             query: z.string().describe("The search query, e.g., 'Software Engineering Internships'"),
         }),
         outputSchema: FindInternshipsOutputSchema
     },
     async (input) => {
-        console.log(`Using Apify scraping tools for query: ${input.query}`);
-        try {
-            const results = await Promise.allSettled([
-                scrapeLinkedIn(input.query),
-                scrapeIndeed(input.query),
-                scrapeHandshake(input.query)
-            ]);
-            
-            const allJobs = results
-                .filter(result => result.status === 'fulfilled')
-                .flatMap(result => (result as PromiseFulfilledResult<FindInternshipsOutput>).value.jobs);
-
-            console.log(`Found a total of ${allJobs.length} jobs from all sources.`);
-
-            // Ensure we have some jobs, otherwise provide fallback for demonstration
-            if (allJobs.length === 0) {
-                 console.log("No jobs found from scraping, providing fallback.");
-                 return {
-                    jobs: [
-                        {
-                            id: 'fallback-swe-no-results-1',
-                            title: 'Software Engineer Intern (No Results Fallback)',
-                            company: 'Demo Company',
-                            location: 'Anytown, USA',
-                            type: 'Internship',
-                            description: 'No live jobs were found from the scrape. This is a placeholder to show the UI works.',
-                            postedAt: new Date().toISOString(),
-                            url: 'https://example.com'
-                        }
-                    ],
-                 }
-            }
-
-            return { jobs: allJobs };
-        } catch (error) {
-            console.error("Apify scraping failed:", error);
-            // Fallback to mock data if the scrape fails.
-             return {
-                jobs: [
-                    {
-                        id: 'fallback-swe-google-1',
-                        title: 'Software Engineer Intern (Fallback)',
-                        company: 'Google',
-                        location: 'Mountain View, CA',
-                        type: 'Internship',
-                        description: 'This is a fallback job description. The live scrape failed.',
-                        postedAt: new Date().toISOString(),
-                        url: 'https://careers.google.com/'
-                    }
-                ],
-            };
-        }
+        console.log(`Finding internships for query: ${input.query}`);
+        // Returning mock data as Apify has been removed.
+        return {
+            jobs: [
+                {
+                    id: 'mock-swe-google-1',
+                    title: 'Software Engineer Intern',
+                    company: 'Google',
+                    location: 'Mountain View, CA',
+                    type: 'Internship',
+                    description: 'Join Google as a Software Engineer Intern and work on exciting projects.',
+                    postedAt: new Date().toISOString(),
+                    url: 'https://careers.google.com/'
+                },
+                {
+                    id: 'mock-pm-meta-1',
+                    title: 'Product Manager Intern',
+                    company: 'Meta',
+                    location: 'Menlo Park, CA',
+                    type: 'Internship',
+                    description: 'As a Product Manager Intern at Meta, you will help define and build our products.',
+                    postedAt: new Date().toISOString(),
+                    url: 'https://www.metacareers.com/'
+                },
+                {
+                    id: 'mock-ds-amazon-1',
+                    title: 'Data Scientist Intern',
+                    company: 'Amazon',
+                    location: 'Seattle, WA',
+                    type: 'Internship',
+                    description: 'Work with large datasets and machine learning models as a Data Scientist Intern at Amazon.',
+                    postedAt: new Date().toISOString(),
+                    url: 'https://www.amazon.jobs/'
+                }
+            ],
+        };
     }
 );
 
