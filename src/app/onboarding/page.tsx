@@ -30,6 +30,9 @@ const steps = [
   { id: '07', name: 'Submit', fields: ['terms'] },
 ];
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_FILE_TYPES = ["application/pdf"];
+
 const onboardingSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
@@ -56,7 +59,13 @@ const onboardingSchema = z.object({
   github: z.string().url().optional().or(z.literal('')),
   linkedin: z.string().url().optional().or(z.literal('')),
   portfolio: z.string().url().optional().or(z.literal('')),
-  resume: z.any().optional(),
+  resume: z.any()
+    .refine((files) => files?.length == 1, "Resume is required.")
+    .refine((files) => files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+    .refine(
+      (files) => ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
+      ".pdf files are accepted."
+    ).optional(),
 
   // Experience
   experience: z.array(z.object({
@@ -128,7 +137,7 @@ export default function OnboardingPage() {
 
   const nextStep = async () => {
     const fields = steps[currentStep].fields;
-    const isValid = await form.trigger(fields as any);
+    const isValid = await form.trigger(fields as any, { shouldFocus: true });
     
     if (isValid && currentStep < steps.length - 1) {
       setCurrentStep(step => step + 1);
@@ -361,7 +370,7 @@ export default function OnboardingPage() {
                                             <FormDescription>Select all that apply.</FormDescription>
                                             <FormControl>
                                                 {/* Replace with a proper multi-select chip component */}
-                                                <Input placeholder="SWE, AI/ML, Data, Design, PM, Quant" {...field} className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} />
+                                                <Input placeholder="SWE, AI/ML, Data, Design, PM, Quant" className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} value={Array.isArray(field.value) ? field.value.join(', ') : ''} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -403,7 +412,7 @@ export default function OnboardingPage() {
                                             <FormLabel>Skills</FormLabel>
                                              <FormDescription>Separate skills with a comma.</FormDescription>
                                             <FormControl>
-                                                <Input placeholder="Python, Java, C++, React, SQL, AWS, Figma" {...field} className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} />
+                                                <Input placeholder="Python, Java, C++, React, SQL, AWS, Figma" className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} value={Array.isArray(field.value) ? field.value.join(', ') : ''} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -439,22 +448,25 @@ export default function OnboardingPage() {
                                         <FormMessage />
                                     </FormItem>
                                 )}/>
-                                 <FormField control={form.control} name="resume" render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Upload Resume</FormLabel>
-                                        <FormControl>
-                                            <Button asChild variant="outline" className="w-full cursor-pointer">
-                                                <label>
-                                                    <Upload className="mr-2 h-4 w-4" />
-                                                    Choose a file...
-                                                    <Input type="file" {...field} className="hidden"/>
-                                                </label>
-                                            </Button>
-                                        </FormControl>
-                                        <FormDescription>Upload a PDF. This will be used to help autofill future applications.</FormDescription>
-                                        <FormMessage />
-                                    </FormItem>
-                                 )}/>
+                                 <FormField
+                                    control={form.control}
+                                    name="resume"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Upload Resume</FormLabel>
+                                            <FormControl>
+                                                <Input
+                                                    type="file"
+                                                    accept=".pdf"
+                                                    onChange={(e) => field.onChange(e.target.files)}
+                                                    className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+                                                />
+                                            </FormControl>
+                                            <FormDescription>Upload a PDF. This will be used to help autofill future applications.</FormDescription>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
                             </div>
                         )}
                         {currentStep === 4 && (
@@ -501,7 +513,7 @@ export default function OnboardingPage() {
                                             <FormLabel>Industry Preferences</FormLabel>
                                              <FormDescription>Select all that apply, separated by commas.</FormDescription>
                                             <FormControl>
-                                                <Input placeholder="Fintech, Health, AI, SaaS, E-commerce" {...field} className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} />
+                                                <Input placeholder="Fintech, Health, AI, SaaS, E-commerce" className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} value={Array.isArray(field.value) ? field.value.join(', ') : ''} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
