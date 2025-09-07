@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -8,8 +7,6 @@ import { ArrowRight, Bot, Target, BarChart, SlidersHorizontal, Sparkles, Briefca
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { LOGOS } from '@/components/landing/logos';
-
 
 const GlassmorphicCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
     <motion.div
@@ -206,22 +203,6 @@ export default function LandingPage() {
                         </motion.div>
                     </div>
                 </section>
-                
-                <section className="w-full max-w-4xl mx-auto px-4">
-                    <div className="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl shadow-lg p-6">
-                        <div className="grid grid-cols-4 md:grid-cols-7 gap-y-8 gap-x-4 items-center justify-items-center">
-                            {LOGOS.map((logo, index) => (
-                                <div key={index} className="grayscale hover:grayscale-0 transition-all duration-300 transform hover:scale-110" style={{ filter: 'brightness(1.5) saturate(0)', transition: 'filter 300ms' }}
-                                    onMouseEnter={(e) => e.currentTarget.style.filter = 'brightness(1) saturate(1)'}
-                                    onMouseLeave={(e) => e.currentTarget.style.filter = 'brightness(1.5) saturate(0)'}
-                                >
-                                    {logo}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </section>
-
 
                 <div className="py-12 md:py-16" />
 
