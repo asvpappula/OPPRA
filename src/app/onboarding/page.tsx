@@ -40,7 +40,7 @@ const personalInfoSchema = z.object({
   relocation: z.boolean().default(false),
 });
 
-const baseEducationSchema = z.object({
+const educationSchema = z.object({
   university: z.string().min(1, 'University is required'),
   universityCustom: z.string().optional(),
   degree: z.string().min(1, 'Degree is required'),
@@ -48,6 +48,14 @@ const baseEducationSchema = z.object({
   gpa: z.string().min(1, 'GPA is required'),
   gradDate: z.string().min(1, 'Graduation date is required'),
   coursework: z.string().optional(),
+}).refine(data => {
+    if (data.university === 'other' && !data.universityCustom) {
+        return false;
+    }
+    return true;
+}, {
+    message: "Please specify your university",
+    path: ["universityCustom"],
 });
 
 const experienceSchema = z.object({
@@ -84,23 +92,24 @@ const finalDetailsSchema = z.object({
     availability: z.string().min(1, 'Availability is required'),
 });
 
+const stepSchemas = [
+  personalInfoSchema,
+  educationSchema,
+  experienceSchema,
+  skillsSchema,
+  projectsSchema,
+  preferencesSchema,
+  finalDetailsSchema
+];
+
 const formSchema = z.object({})
   .merge(personalInfoSchema)
-  .merge(baseEducationSchema)
+  .merge(educationSchema)
   .merge(experienceSchema)
   .merge(skillsSchema)
   .merge(projectsSchema)
   .merge(preferencesSchema)
-  .merge(finalDetailsSchema)
-  .refine(data => {
-    if (data.university === 'other' && !data.universityCustom) {
-        return false;
-    }
-    return true;
-}, {
-    message: "Please specify your university",
-    path: ["universityCustom"],
-});
+  .merge(finalDetailsSchema);
 
 export type OnboardingFormValues = z.infer<typeof formSchema>;
 
@@ -110,24 +119,41 @@ export default function OnboardingPage() {
   const { toast } = useToast();
   
   const form = useForm<OnboardingFormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(stepSchemas[currentStep]),
     defaultValues: {
+        fullName: "",
+        phone: "",
+        location: "",
+        dob: "",
         relocation: false,
+        university: "",
+        universityCustom: "",
+        degree: "",
+        major: "",
+        gpa: "",
+        gradDate: "",
+        coursework: "",
+        internships: "",
+        research: "",
+        volunteer: "",
+        programming: "",
+        tools: "",
+        languages: "",
+        title: "",
+        description: "",
+        link: "",
+        role: "",
+        industry: "",
         workModel: 'hybrid',
+        startDate: "",
+        linkedin: "",
+        github: "",
         authorization: 'no',
-        universityCustom: '',
-        coursework: '',
-        internships: '',
-        research: '',
-        volunteer: '',
-        tools: '',
-        languages: '',
-        title: '',
-        description: '',
-        link: '',
-        linkedin: '',
-        github: '',
-    }
+        availability: "",
+        resume: undefined,
+        coverLetter: undefined,
+    },
+    mode: "onChange",
   });
 
   const processForm = (data: OnboardingFormValues) => {
@@ -149,21 +175,37 @@ export default function OnboardingPage() {
   };
 
   const nextStep = async () => {
-    let fields: (keyof OnboardingFormValues)[] = [];
-    if (currentStep === 0) fields = ['fullName', 'phone', 'location', 'dob'];
-    if (currentStep === 1) fields = ['university', 'degree', 'major', 'gpa', 'gradDate', 'universityCustom'];
-    if (currentStep === 2) fields = []; // All optional
-    if (currentStep === 3) fields = ['programming'];
-    if (currentStep === 4) fields = ['link'];
-    if (currentStep === 5) fields = ['role', 'industry', 'workModel', 'startDate'];
-    if (currentStep === 6) fields = ['authorization', 'availability', 'linkedin', 'github'];
+    const currentSchema = stepSchemas[currentStep];
+    const fieldNames = Object.keys(currentSchema.shape);
+    const isValid = await form.trigger(fieldNames as (keyof OnboardingFormValues)[]);
     
-    const isValid = await form.trigger(fields);
     if (isValid) {
       if (currentStep < steps.length - 1) {
         setCurrentStep(step => step + 1);
       } else {
-        form.handleSubmit(processForm)();
+        // Since we validate step-by-step, the final submit should re-validate the whole form
+        const finalValidation = await form.trigger();
+        if(finalValidation) {
+            form.handleSubmit(processForm)();
+        } else {
+            // Find the first step with an error and navigate to it
+            for (let i = 0; i < stepSchemas.length; i++) {
+                const stepSchema = stepSchemas[i];
+                const stepFields = Object.keys(stepSchema.shape);
+                const result = stepSchema.safeParse(form.getValues());
+                if (!result.success) {
+                    setCurrentStep(i);
+                    // Trigger validation for that step to show errors
+                    await form.trigger(stepFields as (keyof OnboardingFormValues)[]);
+                    toast({
+                        title: "Incomplete Information",
+                        description: `Please review the ${steps[i].id} section for errors.`,
+                        variant: "destructive",
+                    });
+                    break;
+                }
+            }
+        }
       }
     }
   };
@@ -344,7 +386,7 @@ export default function OnboardingPage() {
                             <FormItem><FormLabel>Tools & Technologies</FormLabel><FormControl><Textarea placeholder="e.g. Git, Docker, Figma" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="languages" render={({ field }) => (
-                            <FormItem><FormLabel>Spoken Languages</FormLabel><FormControl><Textarea placeholder="e.g. English, Spanish" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel>Spoken Languages</FormLabel><FormControl><Textarea placeholder="e.g. English, Spanish" {...field} className="bg-transparent glow-input" /></FormControl><FormMessage /></Form.Item>
                         )} />
                     </div>
                   )}
@@ -483,3 +525,5 @@ export default function OnboardingPage() {
     </div>
   );
 }
+
+    
