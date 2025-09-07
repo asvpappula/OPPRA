@@ -127,13 +127,8 @@ export default function LandingPage() {
                  <div className="absolute inset-0 opacity-[0.02] bg-[url('/noise.png')]" />
             </div>
 
-
-            <header className="sticky top-0 z-50 px-4 lg:px-6 h-20 flex items-center bg-transparent border-0 shadow-none ring-0">
-                <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
-                    <Zap className="w-7 h-7 text-primary" />
-                    <span className="font-headline text-xl font-bold">OPPRA</span>
-                </Link>
-                <nav className="ml-auto flex gap-2 sm:gap-4">
+            <div className="absolute top-0 right-0 z-50 p-6">
+                <nav className="flex gap-2 sm:gap-4">
                      <Button asChild variant="ghost" className="hover:bg-primary/10 hover:text-primary">
                         <Link href="/login">Login</Link>
                     </Button>
@@ -141,7 +136,7 @@ export default function LandingPage() {
                         Get Started
                     </GlowingButton>
                 </nav>
-            </header>
+            </div>
 
             <main className="flex-1 flex flex-col items-center justify-center relative z-10">
 
@@ -166,6 +161,10 @@ export default function LandingPage() {
                             animate={{ opacity: 1, x: 0, y: 0, scale: [1, 1.02, 1] }}
                             transition={{ duration: 0.8, ease: [0.77, 0, 0.175, 1] }}
                          >
+                            <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
+                                <Zap className="w-12 h-12 text-primary" />
+                                <span className="font-headline text-5xl md:text-7xl font-bold">OPPRA</span>
+                            </Link>
                             The Future of Internships.
                         </motion.h1>
 
