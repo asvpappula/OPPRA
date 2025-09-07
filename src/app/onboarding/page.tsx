@@ -24,10 +24,10 @@ import { MultiSelect } from '@/components/ui/multi-select';
 const steps = [
   { id: '01', name: 'Basics', fields: ['legalFirstName', 'legalLastName', 'email', 'phone', 'preferredName', 'dateOfBirth', 'genderIdentity', 'pronouns', 'address'] },
   { id: '02', name: 'Education', fields: ['school', 'otherSchool', 'degree', 'major', 'minor', 'classStanding', 'gradDate', 'gpa'] },
-  { id: '03', name: 'Work Eligibility', fields: ['isUSAuthorized', 'requireSponsorship', 'workAuthType', 'willingToRelocate', 'preferredLocations'] },
+  { id: '03', name: 'Work Eligibility', fields: ['isUSAuthorized', 'requireSponsorship', 'workAuthType', 'willingToRelocate', 'preferredLocations', 'roleInterests'] },
   { id: '04', name: 'Skills & Portfolio', fields: ['skills', 'github', 'linkedin', 'portfolio', 'resume', 'coverLetter'] },
   { id: '05', name: 'Experience', fields: ['experience'] },
-  { id: '06', name: 'Final Details', fields: ['companySize', 'industry', 'updates'] },
+  { id: '06', name: 'Final Details', fields: ['companySize', 'updates'] },
   { id: '07', name: 'Submit', fields: ['terms'] },
 ];
 
@@ -65,6 +65,7 @@ const onboardingSchema = z.object({
   workAuthType: z.string().min(1, 'Work authorization is required'),
   willingToRelocate: z.string().min(1, 'This field is required'),
   preferredLocations: z.array(z.string()).optional(),
+  roleInterests: z.array(z.string()).nonempty("Select at least one role."),
   
   skills: z.array(z.string()).nonempty("Select at least one skill."),
   github: z.string().url().optional().or(z.literal('')),
@@ -115,7 +116,6 @@ const onboardingSchema = z.object({
   }),
 
   companySize: z.enum(['startup', 'mid-size', 'big-tech', 'open']),
-  industry: z.array(z.string()).nonempty("Select at least one industry."),
   updates: z.object({
       email: z.boolean(),
       sms: z.boolean(),
@@ -147,6 +147,16 @@ const locationOptions = [
     { value: 'remote', label: 'Remote' },
     { value: 'other', label: 'Other' },
 ];
+
+const roleOptions = [
+    { value: 'swe', label: 'Software Engineering Intern' },
+    { value: 'ai-ml', label: 'AI/ML Intern' },
+    { value: 'data', label: 'Data Analyst Intern' },
+    { value: 'design', label: 'Design/UX Intern' },
+    { value: 'pm', label: 'Product Manager Intern' },
+    { value: 'quant', label: 'Quantitative Trading Intern' },
+];
+
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -184,13 +194,13 @@ export default function OnboardingPage() {
       workAuthType: '',
       willingToRelocate: '',
       preferredLocations: [],
+      roleInterests: [],
       skills: [],
       github: '',
       linkedin: '',
       portfolio: '',
       experience: [],
       companySize: 'open',
-      industry: [],
       updates: { email: true, sms: false },
       terms: false,
     },
@@ -718,6 +728,24 @@ export default function OnboardingPage() {
                                         </FormItem>
                                     )}
                                 />
+                                <FormField
+                                    control={form.control}
+                                    name="roleInterests"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Role Interests</FormLabel>
+                                            <FormDescription>Select all that apply.</FormDescription>
+                                            <MultiSelect
+                                                options={roleOptions}
+                                                selected={field.value || []}
+                                                onChange={field.onChange}
+                                                className="bg-transparent glow-input"
+                                                placeholder="Select your desired roles..."
+                                            />
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
                             </div>
                         )}
                         {currentStep === 3 && (
@@ -770,47 +798,51 @@ export default function OnboardingPage() {
                                     <FormField
                                         control={form.control}
                                         name="resume"
-                                        render={({ field: { onChange, value, ...rest } }) => (
+                                        render={({ field }) => (
                                             <FormItem className="w-full">
                                                 <FormLabel>Upload Resume</FormLabel>
-                                                <div className="flex items-center justify-center w-full">
-                                                    <label htmlFor="resume-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-card/50 border-primary/20 hover:bg-muted/30">
-                                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                                            <Upload className="w-8 h-8 mb-4 text-primary" />
-                                                            <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                                                            <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
-                                                        </div>
-                                                        <Input id="resume-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => onChange(e.target.files)} {...rest}/>
-                                                    </label>
-                                                </div>
+                                                <FormControl>
+                                                  <div className="flex items-center justify-center w-full">
+                                                      <label htmlFor="resume-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-card/50 border-primary/20 hover:bg-muted/30">
+                                                          <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                                              <Upload className="w-8 h-8 mb-4 text-primary" />
+                                                              <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                                              <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
+                                                          </div>
+                                                          <Input id="resume-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => field.onChange(e.target.files)} />
+                                                      </label>
+                                                  </div>
+                                                </FormControl>
                                                 <FormMessage />
+                                                {field.value?.[0] && <p className="text-sm text-muted-foreground pt-2">File: {field.value?.[0].name}</p>}
                                             </FormItem>
                                         )}
                                     />
-                                    {form.watch('resume')?.[0] && <p className="text-sm text-muted-foreground">File: {form.watch('resume')?.[0].name}</p>}
                                 </div>
                                 <div className="space-y-2">
-                                    <FormField
+                                     <FormField
                                         control={form.control}
                                         name="coverLetter"
-                                        render={({ field: { onChange, value, ...rest } }) => (
+                                        render={({ field }) => (
                                             <FormItem className="w-full">
                                                 <FormLabel>Upload Sample Cover Letter</FormLabel>
-                                                <div className="flex items-center justify-center w-full">
-                                                    <label htmlFor="cover-letter-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-card/50 border-primary/20 hover:bg-muted/30">
-                                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                                            <Upload className="w-8 h-8 mb-4 text-primary" />
-                                                            <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                                                            <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
-                                                        </div>
-                                                        <Input id="cover-letter-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => onChange(e.target.files)} {...rest}/>
-                                                    </label>
-                                                </div>
+                                                <FormControl>
+                                                  <div className="flex items-center justify-center w-full">
+                                                      <label htmlFor="cover-letter-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-card/50 border-primary/20 hover:bg-muted/30">
+                                                          <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                                              <Upload className="w-8 h-8 mb-4 text-primary" />
+                                                              <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                                              <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
+                                                          </div>
+                                                          <Input id="cover-letter-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => field.onChange(e.target.files)} />
+                                                      </label>
+                                                  </div>
+                                                </FormControl>
                                                 <FormMessage />
+                                                {field.value?.[0] && <p className="text-sm text-muted-foreground pt-2">File: {field.value?.[0].name}</p>}
                                             </FormItem>
                                         )}
                                     />
-                                    {form.watch('coverLetter')?.[0] && <p className="text-sm text-muted-foreground">File: {form.watch('coverLetter')?.[0].name}</p>}
                                 </div>
                             </div>
                         )}
@@ -932,20 +964,6 @@ export default function OnboardingPage() {
                                                 searchPlaceholder="Search sizes..."
                                                 emptyPlaceholder="Size not found."
                                             />
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={form.control}
-                                    name="industry"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Industry Preferences</FormLabel>
-                                             <FormDescription>Select all that apply, separated by commas.</FormDescription>
-                                            <FormControl>
-                                                <Input placeholder="Fintech, Health, AI, SaaS, E-commerce" className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} value={Array.isArray(field.value) ? field.value.join(', ') : ''} />
-                                            </FormControl>
                                             <FormMessage />
                                         </FormItem>
                                     )}

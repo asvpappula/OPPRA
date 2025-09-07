@@ -32,7 +32,7 @@ export function MultiSelect({
   selected,
   onChange,
   className,
-  placeholder = "Select locations...",
+  placeholder = "Select...",
 }: MultiSelectProps) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [open, setOpen] = React.useState(false);
@@ -58,7 +58,17 @@ export function MultiSelect({
     }
   };
 
-  const selectedOptions = selected.map(value => options.find(option => option.value === value)).filter(Boolean) as Option[];
+  const selectedOptions = selected.map(value => {
+    const option = options.find(option => option.value === value);
+    return option || { value: value, label: value };
+  }).filter(Boolean) as Option[];
+
+  const filteredOptions = options.filter(option => !selected.includes(option.value));
+
+  const handleSelect = (value: string) => {
+    onChange([...selected, value]);
+    setInputValue("");
+  };
 
   return (
     <Command onKeyDown={handleKeyDown} className={cn("overflow-visible bg-transparent", className)}>
@@ -98,29 +108,37 @@ export function MultiSelect({
         </div>
       </div>
       <div className="relative mt-2">
-        {open && options.length > 0 ? (
+        {open ? (
           <div className="absolute w-full z-10 top-0 rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in">
             <CommandList>
                 <CommandGroup>
-                {options
-                    .filter(option => !selected.includes(option.value))
+                {filteredOptions
                     .filter(option => option.label.toLowerCase().includes(inputValue.toLowerCase()))
                     .map((option) => (
                     <CommandItem
                         key={option.value}
                         onMouseDown={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
+                            e.preventDefault();
+                            e.stopPropagation();
                         }}
-                        onSelect={() => {
-                          onChange([...selected, option.value]);
-                          setInputValue("");
-                        }}
+                        onSelect={() => handleSelect(option.value)}
                         className={"cursor-pointer"}
                     >
                         {option.label}
                     </CommandItem>
                     ))}
+                    {inputValue && !options.some(o => o.label.toLowerCase() === inputValue.toLowerCase()) && (
+                        <CommandItem
+                            onMouseDown={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                            }}
+                            onSelect={() => handleSelect(inputValue)}
+                            className={"cursor-pointer"}
+                        >
+                            Create &quot;{inputValue}&quot;
+                        </CommandItem>
+                    )}
                 </CommandGroup>
             </CommandList>
           </div>
