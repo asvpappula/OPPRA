@@ -128,7 +128,7 @@ export default function LandingPage() {
             </div>
 
 
-            <header className="relative z-20 px-4 lg:px-6 h-20 flex items-center">
+            <header className="sticky top-0 z-50 px-4 lg:px-6 h-20 flex items-center bg-black/30 backdrop-blur-md border-b border-white/10">
                 <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
                     <Zap className="w-7 h-7 text-primary" />
                     <span className="font-headline text-xl font-bold">OPPRA</span>
@@ -408,5 +408,3 @@ export default function LandingPage() {
         </div>
     );
 }
-
-    
