@@ -95,42 +95,37 @@ const GlowingButton = ({ children, asChild, href, className }: { children: React
     return asChild && href ? <Link href={href}>{content}</Link> : content;
 };
 
+
 export default function LandingPage() {
     const isMobile = useIsMobile();
     return (
         <div className="flex flex-col min-h-dvh bg-background overflow-x-hidden text-foreground">
             {/* Animated Background */}
-             <motion.div
-                className="fixed inset-0 z-0"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 2 }}
-            >
-                <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-gray-900" />
-                <div
-                    className="absolute inset-0 opacity-20"
-                    style={{
-                        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-width='1'%3E%3Cpath d='M0 0L800 800'/%3E%3Cpath d='M800 0L0 800'/%3E%3C/g%3E%3C/svg%3E")`,
-                        backgroundSize: '40px 40px',
-                    }}
-                />
-                 <motion.div
-                    className="absolute inset-0"
-                    style={{
-                        backgroundImage: 'radial-gradient(circle, hsl(var(--primary) / 0.05) 1px, transparent 1px)',
-                        backgroundSize: '2rem 2rem',
-                    }}
+             <div className="fixed inset-0 z-0 overflow-hidden">
+                <div className="absolute inset-0 bg-black" />
+                <motion.div
+                    className="absolute inset-0 bg-gradient-to-br from-gray-900 via-black to-blue-900/50"
                     animate={{
-                        backgroundPosition: ["0% 0%", "100% 100%"],
+                        backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
                     }}
                     transition={{
-                        duration: 40,
+                        duration: 30,
                         repeat: Infinity,
                         repeatType: "mirror",
-                        ease: "linear",
+                        ease: "easeInOut",
+                    }}
+                    style={{
+                         backgroundSize: '400% 400%',
                     }}
                 />
-            </motion.div>
+                <div
+                    className="absolute inset-0 opacity-[0.03]"
+                    style={{
+                        backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.12'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm-4-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+                    }}
+                />
+                 <div className="absolute inset-0 opacity-[0.02] bg-[url('/noise.png')]" />
+            </div>
 
 
             <header className="relative z-20 px-4 lg:px-6 h-20 flex items-center">
@@ -151,8 +146,17 @@ export default function LandingPage() {
             <main className="flex-1 flex flex-col items-center justify-center relative z-10">
 
                 {/* Hero Section */}
-                <section className="w-full py-24 md:py-40 lg:py-48 text-center">
-                    <div className="container px-4 md:px-6">
+                <section className="relative w-full py-24 md:py-40 lg:py-48 text-center overflow-hidden">
+                    <div className="absolute inset-0 z-0">
+                        <motion.div 
+                            className="absolute -top-1/4 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[400px] bg-cyan-400/20 rounded-full blur-3xl"
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: isMobile ? 0.3 : 0.5, scale: 1 }}
+                            transition={{ duration: 1.5, ease: 'easeOut' }}
+                        />
+                    </div>
+
+                    <div className="container relative z-10 px-4 md:px-6">
                          <motion.h1
                             className="font-headline text-5xl md:text-7xl font-bold tracking-tighter"
                              style={{
@@ -187,6 +191,9 @@ export default function LandingPage() {
                     </div>
                 </section>
 
+                {/* Section Break */}
+                <div className="w-full h-32 bg-gradient-to-t from-background via-background/50 to-transparent" />
+
                 {/* Vision Section */}
                 <section className="w-full py-20 md:py-32">
                     <div className="container grid md:grid-cols-2 gap-12 items-center">
@@ -213,9 +220,21 @@ export default function LandingPage() {
                     </div>
                 </section>
 
+                {/* Section Break */}
+                <div className="w-full h-32 bg-gradient-to-b from-background via-background/50 to-transparent" />
+
                 {/* Features Section */}
-                <section className="w-full py-20 md:py-32">
-                    <div className="container px-4 md:px-6">
+                <section className="relative w-full py-20 md:py-32">
+                     <div className="absolute inset-0 z-0">
+                        <motion.div 
+                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-6xl h-[500px] bg-cyan-400/10 rounded-full blur-3xl"
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            whileInView={{ opacity: isMobile ? 0.2 : 0.3, scale: 1 }}
+                            transition={{ duration: 1.5, ease: 'easeOut' }}
+                             viewport={{ once: true, amount: 0.3 }}
+                        />
+                    </div>
+                    <div className="container px-4 md:px-6 relative z-10">
                         <div className="flex flex-col items-center space-y-4 text-center mb-16">
                             <h2 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">An Unfair Advantage</h2>
                             <p className="max-w-[700px] text-muted-foreground md:text-xl">
@@ -275,6 +294,9 @@ export default function LandingPage() {
                         </div>
                     </div>
                 </section>
+
+                {/* Section Break */}
+                <div className="w-full h-32 bg-gradient-to-t from-background via-background/50 to-transparent" />
 
 
                 {/* Showcase Section */}
@@ -343,8 +365,17 @@ export default function LandingPage() {
                 </section>
 
                 {/* Final CTA */}
-                <section className="w-full py-20 md:py-32">
-                     <div className="container px-4 md:px-6">
+                <section className="relative w-full py-20 md:py-32">
+                     <div className="absolute inset-0 z-0">
+                        <motion.div 
+                            className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[300px] bg-cyan-400/10 rounded-full blur-3xl"
+                            initial={{ opacity: 0, y: 50 }}
+                            whileInView={{ opacity: isMobile ? 0.3 : 0.4, y: 0 }}
+                            transition={{ duration: 1.5, ease: 'easeOut' }}
+                             viewport={{ once: true, amount: 0.3 }}
+                        />
+                    </div>
+                     <div className="container px-4 md:px-6 relative z-10">
                         <div className="flex flex-col items-center space-y-6 text-center">
                             <h2 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">Step Into the Future of Internships.</h2>
                              <motion.div
@@ -363,7 +394,7 @@ export default function LandingPage() {
 
             </main>
 
-            <footer className="relative z-10 flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t border-white/10">
+            <footer className="relative z-10 flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t border-white/10 bg-background/50">
                 <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} OPPRA. All rights reserved.</p>
                 <nav className="sm:ml-auto flex gap-4 sm:gap-6">
                     <Link href="#" className="text-xs hover:underline underline-offset-4 text-muted-foreground" prefetch={false}>
