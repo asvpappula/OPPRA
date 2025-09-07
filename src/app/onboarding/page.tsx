@@ -118,7 +118,7 @@ export default function OnboardingPage() {
     defaultValues: {
       legalFirstName: '',
       legalLastName: '',
-      email: 'student@example.com', // Prefill with auth user email
+      email: '',
       phone: '',
       preferredName: '',
       dateOfBirth: '',
@@ -331,7 +331,7 @@ export default function OnboardingPage() {
                                         render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel>Personal Email</FormLabel>
-                                                <FormControl><Input type="email" {...field} readOnly className="bg-muted/50" /></FormControl>
+                                                <FormControl><Input type="email" placeholder="your.email@example.com" {...field} className="bg-transparent glow-input" /></FormControl>
                                                 <FormMessage />
                                             </FormItem>
                                         )}
@@ -729,4 +729,3 @@ export default function OnboardingPage() {
   );
 }
 
-    
