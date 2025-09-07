@@ -23,7 +23,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 const steps = [
   { id: '01', name: 'Basics', fields: ['legalFirstName', 'legalLastName', 'email', 'phone', 'preferredName', 'dateOfBirth', 'genderIdentity', 'pronouns', 'address'] },
   { id: '02', name: 'Education', fields: ['school', 'otherSchool', 'degree', 'major', 'minor', 'classStanding', 'gradDate', 'gpa'] },
-  { id: '03', name: 'Preferences', fields: ['roleInterests', 'employmentType', 'workAuthorization'] },
+  { id: '03', name: 'Work Eligibility', fields: ['isUSAuthorized', 'requireSponsorship', 'workAuthType', 'willingToRelocate', 'preferredLocations'] },
   { id: '04', name: 'Skills & Portfolio', fields: ['skills', 'github', 'linkedin', 'portfolio', 'resume'] },
   { id: '05', name: 'Experience', fields: ['experience'] },
   { id: '06', name: 'Final Details', fields: ['companySize', 'industry', 'updates'] },
@@ -60,10 +60,12 @@ const onboardingSchema = z.object({
   gradDate: z.string().min(1, 'Graduation date is required'),
   gpa: z.string().optional(),
 
-  // Preferences
-  roleInterests: z.array(z.string()).nonempty("Select at least one role."),
-  employmentType: z.enum(['internship', 'co-op', 'full-time']),
-  workAuthorization: z.string().min(1, 'Work authorization is required'),
+  // Work Eligibility
+  isUSAuthorized: z.string().min(1, 'This field is required'),
+  requireSponsorship: z.string().min(1, 'This field is required'),
+  workAuthType: z.string().min(1, 'Work authorization is required'),
+  willingToRelocate: z.string().min(1, 'This field is required'),
+  preferredLocations: z.array(z.string()).optional(),
   
   // Skills & Portfolio
   skills: z.array(z.string()).nonempty("Select at least one skill."),
@@ -71,9 +73,9 @@ const onboardingSchema = z.object({
   linkedin: z.string().url().optional().or(z.literal('')),
   portfolio: z.string().url().optional().or(z.literal('')),
   resume: z.any()
-    .refine((files) => !files || files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+    .refine((files) => !files || files?.length === 0 || files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
     .refine(
-      (files) => !files || ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
+      (files) => !files || files?.length === 0 || ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
       "Only .pdf files are accepted."
     ).optional(),
 
@@ -140,9 +142,11 @@ export default function OnboardingPage() {
       classStanding: '',
       gradDate: '',
       gpa: '',
-      roleInterests: [],
-      employmentType: 'internship',
-      workAuthorization: '',
+      isUSAuthorized: '',
+      requireSponsorship: '',
+      workAuthType: '',
+      willingToRelocate: '',
+      preferredLocations: [],
       skills: [],
       github: '',
       linkedin: '',
@@ -525,29 +529,53 @@ export default function OnboardingPage() {
                             <div className="space-y-4">
                                 <FormField
                                     control={form.control}
-                                    name="roleInterests"
+                                    name="isUSAuthorized"
                                     render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Role Interests</FormLabel>
-                                            <FormDescription>Select all that apply.</FormDescription>
-                                            <FormControl>
-                                                {/* Replace with a proper multi-select chip component */}
-                                                <Input placeholder="SWE, AI/ML, Data, Design, PM, Quant" className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} value={Array.isArray(field.value) ? field.value.join(', ') : ''} />
-                                            </FormControl>
+                                        <FormItem className="flex flex-col">
+                                            <FormLabel>Are you legally authorized to work in the U.S.?</FormLabel>
+                                            <Combobox 
+                                                options={[
+                                                    {label: "Yes", value: "yes"},
+                                                    {label: "No", value: "no"},
+                                                ]}
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                placeholder="Select an option..."
+                                            />
                                             <FormMessage />
                                         </FormItem>
                                     )}
                                 />
                                 <FormField
                                     control={form.control}
-                                    name="workAuthorization"
+                                    name="requireSponsorship"
                                     render={({ field }) => (
                                         <FormItem className="flex flex-col">
-                                            <FormLabel>Work Authorization in the U.S.</FormLabel>
+                                            <FormLabel>Do you now, or will you in the future, require visa sponsorship?</FormLabel>
                                             <Combobox 
                                                 options={[
-                                                    {label: "U.S. Citizen / Permanent Resident", value: "citizen-pr"},
-                                                    {label: "F-1 CPT/OPT", value: "f1-cpt-opt"},
+                                                    {label: "Yes", value: "yes"},
+                                                    {label: "No", value: "no"},
+                                                ]}
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                placeholder="Select an option..."
+                                            />
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="workAuthType"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-col">
+                                            <FormLabel>Work Authorization Type</FormLabel>
+                                            <Combobox 
+                                                options={[
+                                                    {label: "Citizen/PR", value: "citizen-pr"},
+                                                    {label: "F-1 CPT", value: "f1-cpt"},
+                                                    {label: "F-1 OPT", value: "f1-opt"},
                                                     {label: "J-1", value: "j1"},
                                                     {label: "H-1B", value: "h1b"},
                                                     {label: "Other", value: "other"},
@@ -555,9 +583,40 @@ export default function OnboardingPage() {
                                                 value={field.value}
                                                 onChange={field.onChange}
                                                 placeholder="Select your status..."
-                                                searchPlaceholder="Search status..."
-                                                emptyPlaceholder="Status not found."
                                             />
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="willingToRelocate"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-col">
+                                            <FormLabel>Willing to relocate?</FormLabel>
+                                            <Combobox 
+                                                options={[
+                                                    {label: "Yes", value: "yes"},
+                                                    {label: "No", value: "no"},
+                                                ]}
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                placeholder="Select an option..."
+                                            />
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                 <FormField
+                                    control={form.control}
+                                    name="preferredLocations"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Preferred Work Locations</FormLabel>
+                                            <FormDescription>Select all that apply, separated by commas.</FormDescription>
+                                            <FormControl>
+                                                <Input placeholder="NYC, SF Bay Area, Seattle, Austin, Remote" className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} value={Array.isArray(field.value) ? field.value.join(', ') : ''} />
+                                            </FormControl>
                                             <FormMessage />
                                         </FormItem>
                                     )}
