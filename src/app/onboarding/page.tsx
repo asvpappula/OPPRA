@@ -170,14 +170,16 @@ export default function OnboardingPage() {
     const fields = steps[currentStep].fields;
     const isValid = await form.trigger(fields as any, { shouldFocus: true });
     
-    if (isValid && currentStep < steps.length - 1) {
-      setCurrentStep(step => step + 1);
+    if (isValid) {
+        if (currentStep < steps.length - 1) {
+            setCurrentStep(step => step + 1);
+        }
     }
   };
 
   const prevStep = () => {
     if (currentStep > 0) {
-      setCurrentStep(step => step + 1);
+      setCurrentStep(step => step - 1);
     }
   };
 
@@ -865,7 +867,7 @@ export default function OnboardingPage() {
                                 />
                              </div>
                         )}
-                        {currentStep === steps.length - 1 && (
+                        {currentStep === 6 && (
                             <div className="space-y-6 text-center py-12">
                                 <h2 className="text-2xl font-bold font-headline mb-4">Ready to Submit?</h2>
                                 <p className="text-muted-foreground mb-6">Review your information on the previous steps and submit to complete your profile.</p>
