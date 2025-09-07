@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Upload, Save, Github, Linkedin, Link as LinkIcon, Trash2, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Upload, Save, Github, Linkedin, Link as LinkIcon, Trash2, Plus, Edit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
@@ -19,12 +19,13 @@ import { Combobox } from '@/components/ui/combobox';
 import { universities, degrees, majors, classStandings } from '@/lib/education-data';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
+import { MultiSelect } from '@/components/ui/multi-select';
 
 const steps = [
   { id: '01', name: 'Basics', fields: ['legalFirstName', 'legalLastName', 'email', 'phone', 'preferredName', 'dateOfBirth', 'genderIdentity', 'pronouns', 'address'] },
   { id: '02', name: 'Education', fields: ['school', 'otherSchool', 'degree', 'major', 'minor', 'classStanding', 'gradDate', 'gpa'] },
   { id: '03', name: 'Work Eligibility', fields: ['isUSAuthorized', 'requireSponsorship', 'workAuthType', 'willingToRelocate', 'preferredLocations'] },
-  { id: '04', name: 'Skills & Portfolio', fields: ['skills', 'github', 'linkedin', 'portfolio', 'resume'] },
+  { id: '04', name: 'Skills & Portfolio', fields: ['skills', 'github', 'linkedin', 'portfolio', 'resume', 'coverLetter'] },
   { id: '05', name: 'Experience', fields: ['experience'] },
   { id: '06', name: 'Final Details', fields: ['companySize', 'industry', 'updates'] },
   { id: '07', name: 'Submit', fields: ['terms'] },
@@ -50,7 +51,6 @@ const onboardingSchema = z.object({
     country: z.string().min(1, "Country is required"),
   }),
   
-  // Education
   school: z.string().min(1, 'School is required'),
   otherSchool: z.string().optional(),
   degree: z.string().min(1, 'Degree is required'),
@@ -60,14 +60,12 @@ const onboardingSchema = z.object({
   gradDate: z.string().min(1, 'Graduation date is required'),
   gpa: z.string().optional(),
 
-  // Work Eligibility
   isUSAuthorized: z.string().min(1, 'This field is required'),
   requireSponsorship: z.string().min(1, 'This field is required'),
   workAuthType: z.string().min(1, 'Work authorization is required'),
   willingToRelocate: z.string().min(1, 'This field is required'),
   preferredLocations: z.array(z.string()).optional(),
   
-  // Skills & Portfolio
   skills: z.array(z.string()).nonempty("Select at least one skill."),
   github: z.string().url().optional().or(z.literal('')),
   linkedin: z.string().url().optional().or(z.literal('')),
@@ -78,8 +76,13 @@ const onboardingSchema = z.object({
       (files) => !files || files?.length === 0 || ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
       "Only .pdf files are accepted."
     ).optional(),
+   coverLetter: z.any()
+    .refine((files) => !files || files?.length === 0 || files?.[0]?.size <= MAX_FILE_SIZE, `Max file size is 5MB.`)
+    .refine(
+      (files) => !files || files?.length === 0 || ACCEPTED_FILE_TYPES.includes(files?.[0]?.type),
+      "Only .pdf files are accepted."
+    ).optional(),
 
-  // Experience
   experience: z.array(z.object({
       title: z.string().min(1, "Title is required"),
       company: z.string().min(1, "Company is required"),
@@ -87,9 +90,19 @@ const onboardingSchema = z.object({
       startDate: z.string().min(1, "Start date is required"),
       endDate: z.string().optional(),
       description: z.string().optional(),
-  })).optional(),
+  })).optional().refine(items => {
+    if(!items) return true;
+    return items.every(item => {
+        if(item.startDate && item.endDate && item.endDate !== 'Present') {
+            return new Date(item.startDate) <= new Date(item.endDate);
+        }
+        return true;
+    })
+  }, {
+    message: "End date cannot be before start date.",
+    path: ['experience'],
+  }),
 
-  // Final Details
   companySize: z.enum(['startup', 'mid-size', 'big-tech', 'open']),
   industry: z.array(z.string()).nonempty("Select at least one industry."),
   updates: z.object({
@@ -111,6 +124,18 @@ const onboardingSchema = z.object({
 });
 
 export type OnboardingFormValues = z.infer<typeof onboardingSchema>;
+
+const locationOptions = [
+    { value: 'nyc', label: 'NYC' },
+    { value: 'sf-bay-area', label: 'SF Bay Area' },
+    { value: 'seattle', label: 'Seattle' },
+    { value: 'austin', label: 'Austin' },
+    { value: 'boston', label: 'Boston' },
+    { value: 'chicago', label: 'Chicago' },
+    { value: 'la', label: 'Los Angeles' },
+    { value: 'remote', label: 'Remote' },
+    { value: 'other', label: 'Other' },
+];
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -202,6 +227,43 @@ export default function OnboardingPage() {
   
   const schoolValue = form.watch('school');
   const progress = ((currentStep + 1) / steps.length) * 100;
+  
+  const renderSummary = () => {
+    const data = form.getValues();
+    return (
+        <div className="space-y-6">
+            {steps.slice(0, -1).map((step, index) => (
+                <div key={step.id}>
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="text-lg font-semibold font-headline text-primary">{step.name}</h3>
+                        <Button variant="ghost" size="sm" onClick={() => setCurrentStep(index)}>
+                            <Edit className="mr-2 h-4 w-4" /> Edit
+                        </Button>
+                    </div>
+                    <div className="space-y-2 text-sm text-muted-foreground bg-muted/20 p-4 rounded-lg">
+                        {Object.entries(data).map(([key, value]) => {
+                             if (steps[index].fields.includes(key as any)) {
+                                let displayValue: any = value;
+                                if (typeof value === 'object' && value !== null) {
+                                    if(key === 'address') displayValue = `${value.street}, ${value.city}, ${value.state} ${value.zip}`;
+                                    else if (key === 'updates') displayValue = `Email: ${value.email ? 'Yes' : 'No'}, SMS: ${value.sms ? 'Yes' : 'No'}`;
+                                    else if (Array.isArray(value)) displayValue = value.map(v => typeof v === 'object' ? v.title : v).join(', ');
+                                } else if (typeof value === 'boolean') {
+                                    displayValue = value ? 'Yes' : 'No';
+                                }
+                                if (displayValue) {
+                                     return <div key={key} className="flex justify-between"><strong className="capitalize text-foreground/80">{key.replace(/([A-Z])/g, ' $1')}:</strong> <span>{displayValue}</span></div>;
+                                }
+                             }
+                             return null;
+                        })}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+  };
+
 
   return (
     <div className="flex flex-col items-center justify-center min-h-dvh p-4 bg-background">
@@ -621,10 +683,13 @@ export default function OnboardingPage() {
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Preferred Work Locations</FormLabel>
-                                            <FormDescription>Select all that apply, separated by commas.</FormDescription>
-                                            <FormControl>
-                                                <Input placeholder="NYC, SF Bay Area, Seattle, Austin, Remote" className="bg-transparent glow-input" onChange={(e) => field.onChange(e.target.value.split(',').map(s => s.trim()))} value={Array.isArray(field.value) ? field.value.join(', ') : ''} />
-                                            </FormControl>
+                                            <FormDescription>Select all that apply.</FormDescription>
+                                            <MultiSelect
+                                                options={locationOptions}
+                                                selected={field.value || []}
+                                                onChange={field.onChange}
+                                                className="bg-transparent glow-input"
+                                            />
                                             <FormMessage />
                                         </FormItem>
                                     )}
@@ -677,26 +742,52 @@ export default function OnboardingPage() {
                                         <FormMessage />
                                     </FormItem>
                                 )}/>
-                                 <FormField
-                                    control={form.control}
-                                    name="resume"
-                                    render={({ field: { onChange, value, ...rest } }) => (
-                                        <FormItem>
-                                            <FormLabel>Upload Resume</FormLabel>
-                                            <FormControl>
-                                                <Input
-                                                    type="file"
-                                                    accept=".pdf"
-                                                    onChange={(e) => onChange(e.target.files)}
-                                                    className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
-                                                    {...rest}
-                                                />
-                                            </FormControl>
-                                            <FormDescription>Upload a PDF (max 5MB). This will be used to help autofill future applications.</FormDescription>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
+                                <div className="space-y-2">
+                                    <FormField
+                                        control={form.control}
+                                        name="resume"
+                                        render={({ field: { onChange, value, ...rest } }) => (
+                                            <FormItem className="w-full">
+                                                <FormLabel>Upload Resume</FormLabel>
+                                                <div className="flex items-center justify-center w-full">
+                                                    <label htmlFor="resume-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-card/50 border-primary/20 hover:bg-muted/30">
+                                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                                            <Upload className="w-8 h-8 mb-4 text-primary" />
+                                                            <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                                            <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
+                                                        </div>
+                                                        <Input id="resume-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => onChange(e.target.files)} {...rest}/>
+                                                    </label>
+                                                </div>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    {form.watch('resume')?.[0] && <p className="text-sm text-muted-foreground">File: {form.watch('resume')?.[0].name}</p>}
+                                </div>
+                                <div className="space-y-2">
+                                    <FormField
+                                        control={form.control}
+                                        name="coverLetter"
+                                        render={({ field: { onChange, value, ...rest } }) => (
+                                            <FormItem className="w-full">
+                                                <FormLabel>Upload Sample Cover Letter</FormLabel>
+                                                <div className="flex items-center justify-center w-full">
+                                                    <label htmlFor="cover-letter-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-card/50 border-primary/20 hover:bg-muted/30">
+                                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                                            <Upload className="w-8 h-8 mb-4 text-primary" />
+                                                            <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                                            <p className="text-xs text-muted-foreground">PDF (MAX. 5MB)</p>
+                                                        </div>
+                                                        <Input id="cover-letter-upload" type="file" className="hidden" accept=".pdf" onChange={(e) => onChange(e.target.files)} {...rest}/>
+                                                    </label>
+                                                </div>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    {form.watch('coverLetter')?.[0] && <p className="text-sm text-muted-foreground">File: {form.watch('coverLetter')?.[0].name}</p>}
+                                </div>
                             </div>
                         )}
                         {currentStep === 4 && (
@@ -753,7 +844,7 @@ export default function OnboardingPage() {
                                                         render={({ field }) => (
                                                             <FormItem>
                                                                 <FormLabel>Start Date</FormLabel>
-                                                                <FormControl><Input placeholder="MM/YYYY" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                                <FormControl><Input type="month" placeholder="MM/YYYY" {...field} className="bg-transparent glow-input" /></FormControl>
                                                                 <FormMessage />
                                                             </FormItem>
                                                         )}
@@ -764,7 +855,7 @@ export default function OnboardingPage() {
                                                         render={({ field }) => (
                                                             <FormItem>
                                                                 <FormLabel>End Date</FormLabel>
-                                                                <FormControl><Input placeholder="MM/YYYY or Present" {...field} className="bg-transparent glow-input" /></FormControl>
+                                                                <FormControl><Input type="month" placeholder="MM/YYYY or Present" {...field} className="bg-transparent glow-input" /></FormControl>
                                                                 <FormMessage />
                                                             </FormItem>
                                                         )}
@@ -868,26 +959,28 @@ export default function OnboardingPage() {
                              </div>
                         )}
                         {currentStep === 6 && (
-                            <div className="space-y-6 text-center py-12">
-                                <h2 className="text-2xl font-bold font-headline mb-4">Ready to Submit?</h2>
-                                <p className="text-muted-foreground mb-6">Review your information on the previous steps and submit to complete your profile.</p>
-                                <FormField
-                                    control={form.control}
-                                    name="terms"
-                                    render={({ field }) => (
-                                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 justify-center">
-                                             <FormControl>
-                                                <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                                             </FormControl>
-                                            <div className="space-y-1 leading-none">
-                                                <FormLabel>
-                                                   I agree to the <a href="#" className="text-primary hover:underline">Terms of Service</a> and <a href="#" className="text-primary hover:underline">Privacy Policy</a>.
-                                                </FormLabel>
-                                                <FormMessage />
-                                            </div>
-                                        </FormItem>
-                                    )}
-                                />
+                            <div className="space-y-6">
+                                <h2 className="text-2xl font-bold font-headline mb-4 text-center">Review Your Information</h2>
+                                {renderSummary()}
+                                <div className="py-6 text-center">
+                                    <FormField
+                                        control={form.control}
+                                        name="terms"
+                                        render={({ field }) => (
+                                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 justify-center">
+                                                <FormControl>
+                                                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                                </FormControl>
+                                                <div className="space-y-1 leading-none">
+                                                    <FormLabel>
+                                                    I agree to the <a href="#" className="text-primary hover:underline">Terms of Service</a> and <a href="#" className="text-primary hover:underline">Privacy Policy</a>.
+                                                    </FormLabel>
+                                                    <FormMessage />
+                                                </div>
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
                                 <Button type="submit" size="lg" className="w-full max-w-xs mx-auto group bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_hsl(var(--primary)/0.4)]">
                                     Complete Onboarding
                                     <Check className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -920,5 +1013,3 @@ export default function OnboardingPage() {
     </div>
   );
 }
-
-    
