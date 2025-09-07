@@ -9,6 +9,7 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Icons } from '@/components/icons';
+import LogoScroller from '@/components/landing/logo-scroller';
 
 
 const GlassmorphicCard = ({ children, className }: { children: React.ReactNode, className?: string }) => (
@@ -181,6 +182,8 @@ export default function LandingPage() {
                         </motion.div>
                     </div>
                 </section>
+                
+                <LogoScroller />
 
                 {/* Section Break */}
                 <div className="w-full h-32 bg-gradient-to-t from-background via-background/50 to-transparent" />

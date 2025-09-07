@@ -81,4 +81,12 @@
     .glow-input {
         @apply focus:shadow-[0_0_15px_hsl(var(--primary)/0.5)];
     }
+    .scroll-animation {
+        animation: scroll 40s linear infinite;
+    }
+
+    @keyframes scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(-100% - 1rem)); }
+    }
 }
