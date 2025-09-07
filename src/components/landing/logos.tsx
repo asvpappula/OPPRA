@@ -1,6 +1,6 @@
 
 const Logo = ({ children }: { children: React.ReactNode }) => (
-  <div className="h-12 w-auto p-2 text-muted-foreground/60 transition-colors duration-300 hover:text-white">
+  <div className="h-12 w-auto p-2 text-cyan-400/80 transition-colors duration-300 hover:text-cyan-300">
     {children}
   </div>
 );
