@@ -128,7 +128,7 @@ export default function LandingPage() {
             </div>
 
 
-            <header className="sticky top-0 z-50 px-4 lg:px-6 h-20 flex items-center bg-black/30 backdrop-blur-md border-b border-white/10">
+            <header className="sticky top-0 z-50 px-4 lg:px-6 h-20 flex items-center bg-black/30 backdrop-blur-md">
                 <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
                     <Zap className="w-7 h-7 text-primary" />
                     <span className="font-headline text-xl font-bold">OPPRA</span>
@@ -358,8 +358,7 @@ export default function LandingPage() {
                                         <p className="text-sm text-muted-foreground">Design @ RISD</p>
                                     </div>
                                 </div>
-                                <p className="text-sm text-muted-foreground italic">"Finally, a platform that understands the hustle. The interface is beautiful and the process is seamless."</p>
-                            </GlassmorphicCard>
+                                <p className="text-sm text-muted-foreground italic">"Finally, a platform that understands the hustle. The interface is beautiful and the process is seamless."</p>                            </GlassmorphicCard>
                         </div>
                     </div>
                 </section>
