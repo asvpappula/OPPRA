@@ -149,6 +149,12 @@ export default function LandingPage() {
                             animate={{ opacity: isMobile ? 0.3 : 0.5, scale: 1 }}
                             transition={{ duration: 1.5, ease: 'easeOut' }}
                         />
+                         <motion.div
+                            className="absolute -bottom-1/4 right-0 w-full max-w-2xl h-[300px] bg-purple-400/10 rounded-full blur-3xl"
+                            initial={{ opacity: 0, scale: 0.8 }}
+                             animate={{ opacity: isMobile ? 0.2 : 0.4, scale: 1 }}
+                            transition={{ duration: 1.5, ease: 'easeOut', delay: 0.5 }}
+                        />
                     </div>
 
                     <div className="container relative z-10 px-4 md:px-6">
