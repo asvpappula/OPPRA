@@ -34,7 +34,7 @@ const tiers = [
 
 export default function BillingPage() {
     return (
-        <>
+        <div className="space-y-8">
             <div>
                 <h1 className="font-headline text-3xl font-bold tracking-tight sm:text-4xl">Billing & Credits</h1>
                 <p className="text-muted-foreground">
@@ -54,6 +54,6 @@ export default function BillingPage() {
                     ))}
                 </div>
             </div>
-        </>
+        </div>
     );
 }

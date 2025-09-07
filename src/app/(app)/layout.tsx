@@ -17,7 +17,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <AppSidebar />
         <div className="flex-1 flex flex-col">
           <Header />
-          <main className="flex-1">
+          <main className="flex-1 p-4 md:p-6 lg:p-8">
              <AnimatePresence mode="wait">
                  <motion.div
                     key={pathname}
@@ -26,9 +26,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     exit={{ opacity: 0, x: 20 }}
                     transition={{ duration: 0.3 }}
                 >
-                    <div className="p-4 md:p-6 lg:p-8 space-y-8">
-                        {children}
-                    </div>
+                    {children}
                 </motion.div>
             </AnimatePresence>
           </main>

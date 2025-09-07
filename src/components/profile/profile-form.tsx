@@ -172,7 +172,7 @@ export default function ProfileForm() {
 
     return (
         <div className="space-y-6">
-            {summarySections.map((section, index) => (
+            {summarySections.map((section) => (
                 <div key={section.name}>
                     <h3 className="text-lg font-semibold font-headline text-primary mb-4">{section.name}</h3>
                     <div className="space-y-2 text-sm text-muted-foreground bg-muted/20 p-4 rounded-lg">
@@ -334,7 +334,7 @@ export default function ProfileForm() {
 
                     <div className="space-y-4">
                         <h3 className="text-lg font-semibold font-headline text-primary">Experience</h3>
-                        {experienceFields.map((field, index) => (
+                        {experienceFields && experienceFields.map((field, index) => (
                             <Card key={field.id} className="p-4">
                                 <CardContent className="space-y-4 p-0">
                                     <div className="flex justify-between items-center pb-2">
